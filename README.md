@@ -59,7 +59,7 @@ If you are using an AI coding assistant (DeepSeek, Claude Code, Cursor, Copilot,
 | **GATE-4** | 30/11/2026 | 2-Branch Rayleigh Fading (`fDTs`), Doppler, Custom Python MRC Block + Multi-Doppler Sweeps | Vân Phương & Thùy Tiên | Upcoming |
 | **GATE-5** | 05/12/2026 | LMS Adaptive Equalizer (ISI mitigation), Latency Budget ($T_{\text{alg}} \le 5\text{ ms}$) + QT GUI | Vân Phương & Thùy Tiên | Upcoming |
 | **GATE-6** | 08/12/2026 | IEEE XeLaTeX Report, Presentation Slides (20 min), Video Demo, Integration | All 3 Members | Upcoming |
-| **DEFENSE** | 09/12/2026 | Official Presentation Slot 1 (Lecture 11 per Dr. Khanh's slide) | All 3 Members | Milestone |
+| **DEFENSE** | 09/12/2026 13:30 | Confirmed 20-min Presentation (Wed 09/12, 13:30) | All 3 Members | Confirmed |
 
 ---
 
