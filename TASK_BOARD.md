@@ -2,20 +2,42 @@
 
 > **Repository**: `PRJ-MCOM` (Code-only root structure, separated from Google Drive docs)  
 > **Runtime**: `C:\ProgramData\radioconda\python.exe` (GNU Radio 3.10.12.0, Python 3.12)  
+> **Defense**: Confirmed **Wed 09/12/2026, 13:30** (20-min Presentation + Q&A) | **Code & Report Freeze**: **08/12/2026**  
 > **Workflow**: Pull latest `main` -> complete assigned task checkboxes below -> verify locally -> commit & push.
 
 ---
 
 ## Status Overview
 
-| Task ID | Milestone | Scope | Current Status |
-| :--- | :---: | :--- | :--- |
-| **MCOM-01** | GATE-1 | Project Registration & Specification | `[PASS]` Completed |
-| **MCOM-02** | GATE-2 | Baseband Audio Framing & Smoke Test (`pcm_framing.py`, `baseband_audio_link.grc`) | `[PASS]` Completed |
-| **MCOM-03** | GATE-3 | Digital Modem Transceiver, FEC & Synchronization (`rf_qpsk_link.grc/.py`) | `[IN PROGRESS]` (~80% — FEC Remaining) |
-| **MCOM-04** | GATE-3 | Automated Headless BER Sweep Testbed (`ber_sweep.py`, `awgn_ber_qpsk.*`) | `[PASS]` Completed |
-| **MCOM-05** | GATE-4 | Dual-Branch Rayleigh Fading & Custom MRC Block (`mrc_diversity_block.py`, `diversity_rayleigh_link.grc/.py`) | `[PASS]` Completed |
-| **MCOM-06** | GATE-4 | Multi-Doppler Rayleigh Benchmarking & Diversity Gain (`fading_benchmark.py`) | `[TODO]` Ready for Handoff |
+| Task ID | Milestone | Owner | Scope | Current Status |
+| :--- | :---: | :--- | :--- | :--- |
+| **MCOM-01** | GATE-1 | Van Phuong | Project Registration & Specification | `[PASS]` Completed |
+| **MCOM-02** | GATE-2 | Van Phuong | Baseband Audio Framing & Smoke Test (`pcm_framing.py`, `baseband_audio_link.grc`) | `[PASS]` Completed |
+| **MCOM-03** | GATE-3 | Quang Thien | Digital Modem Transceiver, FEC & Synchronization (`rf_qpsk_link.grc/.py`) | `[IN PROGRESS]` (~80% — FEC & Cleanup Remaining) |
+| **MCOM-04** | GATE-3 | Thuy Tien | Automated Headless BER Sweep Testbed (`ber_sweep.py`, `awgn_ber_qpsk.*`) | `[PASS]` Completed |
+| **MCOM-05** | GATE-4 | Van Phuong | Dual-Branch Rayleigh Fading & Custom MRC Block (`mrc_diversity_block.py`, `diversity_rayleigh_link.grc/.py`) | `[PASS]` Completed (Handoff Ready) |
+| **MCOM-06** | GATE-4 | Thuy Tien | Multi-Doppler Rayleigh Benchmarking & Diversity Gain (`fading_benchmark.py`) | `[TODO]` Unblocked Now |
+| **MCOM-07** | GATE-5 | Van Phuong | LMS Linear Equalizer, Algorithmic Latency Probe (`<= 5 ms`) & Physics/Doc Reconciliation | `[TODO]` Next |
+| **MCOM-08** | GATE-5 | Thuy Tien & Quang Thien | QT GUI Dashboard (`iem_transceiver_gui.grc`) & Presentation Laptop Audio Test | `[TODO]` Audio Test & GUI Shell Unblocked Now |
+| **MCOM-09** | GATE-6 | All 3 (Swapped) | Report + Slides (**Van Phuong**) / 20-min Presentation Script + Video Demo (**Thuy Tien & Quang Thien**) | `[TODO]` Script Draft Unblocked Now |
+| **MCOM-10** | GATE-6 | All 3 Members | Code Freeze (08/12) & 2x 20-min Full Rehearsals | `[TODO]` Scheduled 08/12 |
+
+---
+
+## Immediate Parallel Handoff (After Pulling MCOM-05)
+
+Teammates do **NOT** need to wait for `MCOM-07` to execute the following work immediately:
+- **Thuy Tien (Unblocked Now)**:
+  1. Run `MCOM-06` (`fading_benchmark.py`) importing `mrc_combiner` from `mrc_diversity_block.py`.
+  2. Run `MCOM-08` hardware soundcard/speaker playback test on the presentation laptop using existing WAV files (`test_audio_48k.wav`, `rx_audio_48k.wav`, `rx_rf_qpsk_48k.wav`, `rx_mrc_rayleigh_48k.wav`).
+  3. Co-write `MCOM-09` **20-minute Presentation Script** (Problem Statement, IEM Latency Requirements, AWGN/Doppler Benchmarking, Audio Quality & Demo Walkthrough) and prepare the A/B Video Demo recording plan.
+- **Quang Thien (Unblocked Now)**:
+  1. Finish `MCOM-03` remaining items below (FEC + `diff_encoder_bb` conflict + cleanup).
+  2. Build `MCOM-08` QT GUI Dashboard shell (`iem_transceiver_gui.grc`) on top of `diversity_rayleigh_link.grc` (constellation, FFT, PLR counter, MRC toggle; leave slot for LMS Equalizer).
+  3. Co-write `MCOM-09` **20-minute Presentation Script** (Modem Architecture, Timing/Carrier Sync, FEC, Live Demo Operation).
+- **Van Phuong (Parallel Tonight)**:
+  1. Implement `MCOM-07` (LMS Linear Equalizer + `measure_latency.py`), fix `depacketizer` EOF/header guards, and reconcile `sym_rate` / `fDTs` / Latency Budget across repo docs (`AGENTS.md`, `README.md`, Master Plan, `decisions.md`).
+  2. Lead `MCOM-09` **IEEE XeLaTeX Report (`report_ieee.tex`)** and **20-minute Defense Slide Deck** (updated ownership: Slides moved from Thuy Tien to Van Phuong).
 
 ---
 
@@ -88,3 +110,45 @@
   - **Import MRC Block Directly**: Import `mrc_combiner` from `mrc_diversity_block.py` inside a headless `gr.top_block` (similar to `ber_sweep.py`); do not depend on `diversity_rayleigh_link.py` GUI sinks or `rf_qpsk_link.py`.
   - **`fDTs` Boundary Warning**: Sweep normalized `fDTs` values directly (`1e-4`, `1e-3`, `1e-2`) on `channels.fading_model(8, fDTs, False, 0.0, seed)` paired with twin shadow CSI (`1+0j`, identical seeds `101` / `202`). **Do NOT hardcode physical stage velocity `v (m/s)` labels** into plot legends/titles yet — at `samp_rate = 1,664,000` (or symbol-rate `416,000`), `fDTs = 1e-3` does NOT correspond to `v = 1.5 m/s` (`f_D = 12 Hz`); the physical velocity mapping table will be reconciled tonight.
   - **Block Placement for `fading_benchmark.py`**: For symbol-level / matched-filtered MRC benchmarking, prefer `Rx Dual RRC -> MRC` (apply `rrc_rx` per branch before `mrc_combiner`, or run symbol-rate flat fading `s -> h*s + n -> mrc_combiner` as in `mrc_diversity_block.py` unit tests) so MRC combines matched-filtered outputs without pre-RRC noise penalty. Keep Uncoded QPSK vs Coded QPSK (K=7, R=1/2 Soft Viterbi) clearly separated.
+
+---
+
+## MCOM-07: Multipath Equalization (LMS) & Latency Audit (GATE-5 — Van Phuong) `[TODO]`
+
+- [ ] **Frequency-Selective Multipath + LMS Linear Equalizer (`iem_transceiver_complete.grc`)**:
+  - Integrate 2/3-ray multipath delay spread channel ($\tau > 0.5\,T_s$) and `digital.linear_equalizer` with `digital.adaptive_algorithm_lms` (`num_taps=15`).
+  - Unify receiver order (`Rx Dual RRC -> MRC -> Symbol Sync -> Costas -> LMS EQ`) across code and documentation.
+- [ ] **Simulation-Domain Algorithmic Latency Probe (`measure_latency.py`)**:
+  - Empirically measure delay via impulse injection and/or GNU Radio stream tags (`tag.offset`), verifying $T_{\text{alg}} \le 5.0\text{ ms}$ (excluding OS soundcard I/O).
+- [ ] **Physics & Repo Cleanup**:
+  - Reconcile `sym_rate` (`416 ksym/s` uncoded / `832 ksym/s` FEC), `fDTs` physical velocity table, and latency budget formulas across `WIRELESS_IEM_TRANSCEIVER_MASTER_PLAN.md`, `AGENT_ONBOARDING_GUIDE.md`, `AGENTS.md`, `README.md`, and `decisions.md` (mark `ADR-001` and `ADR-004` as superseded/deferred).
+
+---
+
+## MCOM-08: QT GUI Dashboard & Presentation Audio Test (GATE-5 — Thuy Tien & Quang Thien) `[TODO]`
+
+- [ ] **Hardware Audio Playback Test (Thuy Tien — Unblocked Now)**:
+  - Test `audio.sink(48000)` vs `blocks.wavfile_sink` playback on the **exact laptop intended for defense on 09/12** using existing WAV outputs (`test_audio_48k.wav`, `rx_audio_48k.wav`, `rx_rf_qpsk_48k.wav`, `rx_mrc_rayleigh_48k.wav`). Document any `open_waveout_device()` issues and confirm WAV fallback playback.
+- [ ] **Real-Time QT GUI Dashboard (`iem_transceiver_gui.grc` — Quang Thien & Thuy Tien)**:
+  - Build GUI shell on `diversity_rayleigh_link.grc`: pre/post-processing `qtgui.const_sink_c`, `qtgui.freq_sink_c`, audio `qtgui.time_sink_f` (`audio_rate = 48000`), PLR / `total_lost` indicator, and live bypass checkboxes (`enable_branch2` for MRC now; add LMS bypass once `MCOM-07` lands).
+
+---
+
+## MCOM-09: Final Deliverables (GATE-6 — Updated Ownership Split) `[TODO]`
+
+- [ ] **Deliverable A: IEEE XeLaTeX Technical Report (`report_ieee.tex`) — Van Phuong**:
+  - 2-column IEEE format covering architecture, framing, QPSK/FEC, Rayleigh MRC, LMS EQ, reconciled latency budget, and empirical BER/SNR figures (`.pdf` vector plots).
+- [ ] **Deliverable B: 20-Minute Defense Slide Deck — Van Phuong** *(reassigned from Thuy Tien)*:
+  - AI-accelerated 20-slide deck aligned with the empirical figures (`awgn_ber_qpsk.*`, `rayleigh_mrc_doppler_comparison.*`, constellations, latency budget).
+- [ ] **Deliverable C: 20-Minute Presentation Script (Speaker Notes) — Thuy Tien & Quang Thien** *(reassigned from slide authoring — Unblocked Now)*:
+  - Draft timed 20-minute speaking script (slide-by-slide cues, transitions, speaker split across all 3 members, and anticipated Q&A talking points).
+- [ ] **Deliverable D: Official Video Demo (1080p 60fps MP4) — Thuy Tien (with Quang Thien integration)**:
+  - A/B audio & constellation comparison (fading breakdown vs MRC + LMS restoration). Stage A/B MRC script/capture setup now; record final cut after `MCOM-07` + `MCOM-08` merge.
+
+---
+
+## MCOM-10: Code Freeze & Defense Rehearsal (08/12/2026 — All 3 Members) `[TODO]`
+
+- [ ] Total code & report freeze on **08/12/2026**.
+- [ ] Verify headless scripts (`smoke_test_baseband.py`, `ber_sweep.py`, `fading_benchmark.py`, `measure_latency.py`) and `grcc.exe` compilation of all `.grc` files.
+- [ ] Complete 2 full 20-min dry-run rehearsals with laptop audio/HDMI check prior to **Wed 09/12/2026 at 13:30**.
