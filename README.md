@@ -5,7 +5,7 @@
 > - **Institution**: Vietnamese-German University (VGU)
 > - **Instructor**: Dr. Nguyen Tuan Khanh
 > - **Team Trio**: Nguyễn Huỳnh Vân Phương, Quang Thiện, Thùy Tiên
-> - **Current Progress**: GATE-1 & GATE-2 Completed (25% across 10 work packages). GATE-3 in progress.
+> - **Current Progress**: GATE-1, GATE-2, MCOM-04, MCOM-05 & MCOM-07 Completed (58% across 10 work packages). MCOM-03 FEC, MCOM-06, MCOM-08 & MCOM-09 in progress.
 
 ---
 
@@ -13,7 +13,7 @@
 
 If you are using an AI coding assistant (DeepSeek, Claude Code, Cursor, Copilot, ChatGPT, Antigravity) to work on this repository:
 
-1. **Read First**: Open [`AGENT_ONBOARDING_GUIDE.md`](AGENT_ONBOARDING_GUIDE.md) — it contains ready-to-use, task-specific prompts for each project milestone (GATE-3 through GATE-6).
+1. **Read First**: Open [`TASK_BOARD.md`](TASK_BOARD.md) for active assignments, verified metrics, and teammate handoff notes. Detailed specifications live in the Google Drive Management Hub (`AGENT_ONBOARDING_GUIDE.md`, `WIRELESS_IEM_TRANSCEIVER_MASTER_PLAN.md`).
 2. **Environment Mandate**: The default terminal `python` on Windows does not contain GNU Radio. **All Python scripts and flowgraphs must run via Radioconda**:
    ```powershell
    & "C:\ProgramData\radioconda\python.exe" <script_name.py>
@@ -28,37 +28,37 @@ If you are using an AI coding assistant (DeepSeek, Claude Code, Cursor, Copilot,
 ## 2. Repository Structure
 
 ```
-02_Mobile_Communication_Project/
-|-- README.md                                 # This file (Project overview & quickstart)
-|-- AGENT_ONBOARDING_GUIDE.md                 # Specialized AI prompts by GATE milestone & guidelines
-|-- GEMINI.md                                 # Agent rules, technical scope & sync directives
-|-- PROJECT_PLAN_MOBILE_COMM.md               # Course abstract, roadmap gates & team breakdown
-|-- WIRELESS_IEM_TRANSCEIVER_MASTER_PLAN.md   # Deep architectural plan, GNU Radio 3.10 block mappings & math
-|-- PROJECT_REFERENCES.md                     # Comprehensive AES & IEEE literature matrix
-|-- MCOM_Project_Progress_Tracker.xlsx        # Excel progress tracker across all 10 work packages
-|-- Reference Papers/                         # 15 local full-text academic papers (AES & IEEE)
+PRJ-MCOM/
+|-- README.md                                 # Project overview & quickstart
+|-- TASK_BOARD.md                             # Shared task checklist & handoff notes (MCOM-01..MCOM-10)
+|-- AGENTS.md                                 # Workspace topology & runtime directives
 |-- generate_test_audio.py                    # Script generating 48 kHz multi-tone test audio
-|-- test_audio_48k.wav                        # Generated 3-second reference audio
-|-- rx_audio_48k.wav                          # Received audio output from baseband loopback
-|-- pcm_framing.py                            # Custom blocks: PCMPacketizerBlock & PCMDepacketizerBlock
-|-- baseband_audio_link.grc                   # GNU Radio Companion baseband flowgraph
-|-- baseband_audio_link.py                    # Compiled Python flowgraph from GRC
-|-- baseband_audio_link_epy_block_*.py        # Generated embedded block definitions
-`-- smoke_test_baseband.py                    # Headless test runner (SNR, correlation, sample recovery)
+|-- test_audio_48k.wav                        # 3-second reference audio (48 kHz, 16-bit PCM)
+|-- pcm_framing.py                            # GATE-2: PCMPacketizerBlock & PCMDepacketizerBlock (104 B/pkt)
+|-- baseband_audio_link.grc / .py             # GATE-2: Baseband loopback flowgraph
+|-- smoke_test_baseband.py                    # GATE-2: Headless baseband verification script
+|-- rf_qpsk_link.grc / .py                    # GATE-3 (MCOM-03): AWGN QPSK transceiver (FEC pending)
+|-- ber_sweep.py                              # GATE-3 (MCOM-04): Headless GNU Radio AWGN BER & Soft Viterbi sweep
+|-- awgn_ber_qpsk.png / .pdf                  # GATE-3 (MCOM-04): AWGN BER validation curves
+|-- mrc_diversity_block.py                    # GATE-4 (MCOM-05): Custom 2-branch Genie-Aided MRC sync block
+|-- diversity_rayleigh_link.grc / .py         # GATE-4 (MCOM-05): Dual-branch Rayleigh + MRC flowgraph
+|-- iem_transceiver_complete.grc / .py        # GATE-5 (MCOM-07): Complete Multipath ISI + MRC + T/2 LMS EQ transceiver
+|-- measure_latency.py                        # GATE-5 (MCOM-07): Empirical algorithmic latency & LMS EVM audit
+`-- constellation_lms_comparison.png / .pdf   # GATE-5 (MCOM-07): Pre-EQ vs Post-LMS-EQ QPSK constellation
 ```
 
 ---
 
 ## 3. Active Technical Gates
 
-| Milestone | Target Date | Technical Focus | Lead Owners | Status |
+| Milestone | Target Date | Technical Focus | Owners | Status |
 | :--- | :---: | :--- | :---: | :---: |
 | **GATE-1** | 23/09/2026 | Topic Registration & Approval | Vân Phương | Completed |
 | **GATE-2** | 18/11/2026 | Baseband Framing + Headless Smoke Flowgraph ($T_{\text{framing}} = 1.0\text{ ms}$) | Vân Phương | Completed |
-| **GATE-3** | 24/11/2026 | QPSK Modem, RRC, Symbol Sync (`TED_GARDNER`), Costas, Viterbi FEC + `ber_sweep.py` | Quang Thiện & Thùy Tiên | In Progress |
-| **GATE-4** | 30/11/2026 | 2-Branch Rayleigh Fading (`fDTs`), Doppler, Custom Python MRC Block + Multi-Doppler Sweeps | Vân Phương & Thùy Tiên | Upcoming |
-| **GATE-5** | 05/12/2026 | LMS Adaptive Equalizer (ISI mitigation), Latency Budget ($T_{\text{alg}} \le 5\text{ ms}$) + QT GUI | Vân Phương & Thùy Tiên | Upcoming |
-| **GATE-6** | 08/12/2026 | IEEE XeLaTeX Report, Presentation Slides (20 min), Video Demo, Integration | All 3 Members | Upcoming |
+| **GATE-3** | 24/11/2026 | QPSK Modem, RRC, Symbol Sync, Costas, Viterbi FEC (`MCOM-03`) + `ber_sweep.py` (`MCOM-04`) | Quang Thiện & Thùy Tiên | In Progress (MCOM-04 Done) |
+| **GATE-4** | 30/11/2026 | 2-Branch Rayleigh + MRC Block (`MCOM-05`) + Multi-Doppler Sweeps (`MCOM-06`) | Vân Phương & Thùy Tiên | In Progress (MCOM-05 Done) |
+| **GATE-5** | 05/12/2026 | $T_s/2$ LMS Adaptive Equalizer + Latency Audit (`MCOM-07`) + QT GUI & Audio Test (`MCOM-08`) | Vân Phương, Thùy Tiên & Quang Thiện | In Progress (MCOM-07 Done) |
+| **GATE-6** | 08/12/2026 | IEEE Report & 20-min Slides (Vân Phương), Presentation Script & Video Demo (Thùy Tiên & Quang Thiện) | All 3 Members | Upcoming |
 | **DEFENSE** | 09/12/2026 13:30 | Confirmed 20-min Presentation (Wed 09/12, 13:30) | All 3 Members | Confirmed |
 
 ---
