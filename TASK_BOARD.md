@@ -17,8 +17,8 @@
 | **MCOM-04** | GATE-3 | Thuy Tien | Automated Headless BER Sweep Testbed (`ber_sweep.py`, `awgn_ber_qpsk.*`) | `[PASS]` Completed |
 | **MCOM-05** | GATE-4 | Van Phuong | Dual-Branch Rayleigh Fading & Custom MRC Block (`mrc_diversity_block.py`, `diversity_rayleigh_link.grc/.py`) | `[PASS]` Completed (Handoff Ready) |
 | **MCOM-06** | GATE-4 | Thuy Tien | Multi-Doppler Rayleigh Benchmarking & Diversity Gain (`fading_benchmark.py`) | `[TODO]` Unblocked Now |
-| **MCOM-07** | GATE-5 | Van Phuong | LMS Linear Equalizer, Algorithmic Latency Probe (`<= 5 ms`) & Physics/Doc Reconciliation | `[TODO]` Next |
-| **MCOM-08** | GATE-5 | Thuy Tien & Quang Thien | QT GUI Dashboard (`iem_transceiver_gui.grc`) & Presentation Laptop Audio Test | `[TODO]` Audio Test & GUI Shell Unblocked Now |
+| **MCOM-07** | GATE-5 | Van Phuong | LMS Linear Equalizer, Algorithmic Latency Probe (`<= 5 ms`) & Physics/Doc Reconciliation | `[PASS]` Completed (`feat/mcom-07`) |
+| **MCOM-08** | GATE-5 | Thuy Tien & Quang Thien | QT GUI Dashboard (`iem_transceiver_gui.grc`) & Presentation Laptop Audio Test | `[TODO]` Unblocked Now (Build on `iem_transceiver_complete.grc`) |
 | **MCOM-09** | GATE-6 | All 3 (Swapped) | Report + Slides (**Van Phuong**) / 20-min Presentation Script + Video Demo (**Thuy Tien & Quang Thien**) | `[TODO]` Script Draft Unblocked Now |
 | **MCOM-10** | GATE-6 | All 3 Members | Code Freeze (08/12) & 2x 20-min Full Rehearsals | `[TODO]` Scheduled 08/12 |
 
@@ -35,8 +35,8 @@ Teammates do **NOT** need to wait for `MCOM-07` to execute the following work im
   1. Finish `MCOM-03` remaining items below (FEC + `diff_encoder_bb` conflict + cleanup).
   2. Build `MCOM-08` QT GUI Dashboard shell (`iem_transceiver_gui.grc`) on top of `diversity_rayleigh_link.grc` (constellation, FFT, PLR counter, MRC toggle; leave slot for LMS Equalizer).
   3. Co-write `MCOM-09` **20-minute Presentation Script** (Modem Architecture, Timing/Carrier Sync, FEC, Live Demo Operation).
-- **Van Phuong (Parallel Tonight)**:
-  1. Implement `MCOM-07` (LMS Linear Equalizer + `measure_latency.py`), fix `depacketizer` EOF/header guards, and reconcile `sym_rate` / `fDTs` / Latency Budget across repo docs (`AGENTS.md`, `README.md`, Master Plan, `decisions.md`).
+- **Van Phuong (Next)**:
+  1. `[PASS]` `MCOM-07` completed on `feat/mcom-07` (`iem_transceiver_complete.grc/.py`, `measure_latency.py`, `constellation_lms_comparison.png/.pdf`, reconciled physics & docs).
   2. Lead `MCOM-09` **IEEE XeLaTeX Report (`report_ieee.tex`)** and **20-minute Defense Slide Deck** (updated ownership: Slides moved from Thuy Tien to Van Phuong).
 
 ---
@@ -61,19 +61,27 @@ Teammates do **NOT** need to wait for `MCOM-07` to execute the following work im
   - Bypassed/separated `selective_fading_model` (GATE-4) and `linear_equalizer` CMA (GATE-5) from the GATE-3 AWGN baseline.
   - Verified `rx_rf_qpsk_48k.wav` (`287,852 bytes`, `48000 Hz`, 16-bit PCM): `99.93%` sample recovery (`143,904 / 144,000`; Packet 0 dropped during sync lock and last packet dropped at EOF). True aligned recovery (`d1[48:]` vs `d2[0:]`) is bit-exact within 1 LSB: correlation = `1.000000`, SNR = `84.85 dB` *(previous `38.97 dB` / `0.999937` reading was a 61-sample 440 Hz periodic alias)*.
 
-### Required Fixes `[TODO]`
-- [ ] **Forward Error Correction (FEC) & Differential Coding Conflict**:
-  - Add `fec.cc_encoder_make` (Tx) and soft-decision `fec.cc_decoder_make` via `fec.extended_decoder` (Rx) with `K=7`, `rate=2` (`R=1/2`), polynomials `[0o171, 0o133]`.
-  - Resolve conflict between hard-decision `diff_encoder_bb(4)` / `diff_decoder_bb(4)` and Soft Viterbi decoding: either remove `diff_encoder_bb`/`diff_decoder_bb` and resolve Costas 90-degree phase ambiguity via preamble/quadrant rotation, or explicitly isolate/document hard-decision trade-offs. Do NOT feed unpacked `{0,1}` FEC bits directly into `diff_encoder_bb(4)` + QPSK `chunks_to_symbols_bc`.
-  - Update `sym_rate` to `832000` (`samp_rate = 3328000`, `sps = 4`) to account for the `R=1/2` code rate and re-verify `rx_rf_qpsk_48k.wav` recovery.
-  - Clean up / supersede the broken `origin/feat/qpsk-with-fec` draft (`QPSK (with FEC) (1).grc`, which has `samp_rate = 332800` = 0.4 sps and `fec_generic_encoder_0 -> diff_encoder_bb(4)` mismatch).
-- [ ] **Depacketizer & Flowgraph Cleanup (`rf_qpsk_link` & `diversity_rayleigh_link`)**:
-  - Fix EOF packet drop in `*_epy_block_depacketizer.py` (`if n_in < 105: return 0` drops the final 104-byte packet when `bit_pos == 0`).
-  - Guard `seq_num` continuity tracking against single-bit header corruption inflating `total_lost` (or add header CRC).
-  - Remove legacy `bits_per_sample = 8` / `variable_0 = 0` variables and fix `qtgui_time_sink_x_0` rate (`audio_rate = 48000`, not `samp_rate`) in `rf_qpsk_link.py`.
-- [ ] **Architecture & Physics Reconciliation (Docs + Master Plan)**:
-  - Unify receiver block order between code and Master Plan (`Rx Dual RRC -> MRC -> Symbol Sync -> Costas -> LMS EQ`).
-  - Reconcile `sym_rate` (`416 ksym/s` uncoded / `832 ksym/s` FEC), `fDTs` physical velocity mapping, and the algorithmic latency budget (`<= 5.0 ms`) across `WIRELESS_IEM_TRANSCEIVER_MASTER_PLAN.md`, `AGENT_ONBOARDING_GUIDE.md`, `AGENTS.md`, and `decisions.md`.
+### Review of Latest Branch `origin/feat/mcom-03` (`91f9034`, 2026-12-06)
+- [x] **Progress Verified on `origin/feat/mcom-03`**:
+  - Fixed `samp_rate = 3328000` (`sym_rate = 832000`), re-enabled `fec_generic_decoder_0`, removed `diff_encoder_bb` / `diff_decoder_bb`, and added `blocks_pack_k_bits_bb(k=2)` before `chunks_to_symbols_xx_0` in `QPSK-with-FEC.grc`.
+  - Removed unused `variable_0 = 0` from `rf_qpsk_link.grc`.
+  - *(Superseded obsolete branch `origin/feat/qpsk-with-fec` / `6ef2ba3`; use `origin/feat/mcom-03` as the official reference branch).*
+- [x] **Architecture & Physics Reconciliation** *(Completed in `MCOM-07` on `feat/mcom-07`)*:
+  - Unified receiver order (`Rx Dual RRC -> MRC -> Symbol Sync -> T/2 LMS EQ -> Costas`) and locked Single-Source-of-Truth `sym_rate` / `fDTs` / Latency Budget across `WIRELESS_IEM_TRANSCEIVER_MASTER_PLAN.md`, `README.md`, `AGENTS.md`, and `decisions.md` (`ADR-009`).
+
+### Required Fixes to Close `MCOM-03` on `feat/mcom-03` `[TODO]`
+- [ ] **1. Consolidate FEC Tx into `rf_qpsk_link.grc` & Delete `QPSK-with-FEC.grc`**:
+  - Move the valid Tx FEC blocks from `QPSK-with-FEC.grc` (`cc_enc`, `cc_dec`, `sym_rate = 832000`, `samp_rate = 3328000`, `packed_to_unpacked(bits_per_chunk=1, MSB) -> fec_generic_encoder(cc_enc) -> blocks_pack_k_bits_bb(k=2) -> chunks_to_symbols_bc`) into **`rf_qpsk_link.grc`** (keeping GATE-2 48 kHz 16-bit `epy_block_packetizer`/`depacketizer` and `wavfile_sink`).
+  - **Do NOT include `epy_block_0` (Preamble Inserter)**: it inherits `gr.sync_block` with a `256 -> 288` rate mismatch and has no Rx stripper, corrupting the Viterbi trellis. `epy_block_packetizer` already prepends `0xAC62AC62` per 104-byte packet.
+  - Delete standalone `QPSK-with-FEC.grc` (legacy `16 kHz` 8-bit / `audio_sink` / hardcoded `E:\...` path / AWGN-before-fading base).
+- [ ] **2. Fix FEC Receiver (Rx) Chain for Soft-Decision Viterbi + 90-Degree Phase Ambiguity**:
+  - Replace `digital_constellation_decoder_cb_0 -> fec_generic_decoder_0 (byte) -> blocks_unpacked_to_packed_xx_0 (bits_per_chunk=8)` (which feeds `{0..3}` bytes into Viterbi as all-zero soft metrics and fails to pack bits into bytes).
+  - Wire Rx as: `digital_costas_loop_cc_0 -> [4-quadrant phase ambiguity resolver] -> digital.constellation_soft_decoder_cf(qpsk_const) -> fec.extended_decoder(cc_dec, threading='none', puncpat='11') -> blocks_unpacked_to_packed_xx(bits_per_chunk=1, MSB) -> epy_block_depacketizer -> blocks_wavfile_sink('rx_rf_qpsk_48k.wav')`.
+- [ ] **3. Fix Depacketizer Regression & Final Cleanup in `rf_qpsk_link.grc`**:
+  - **Revert regression**: In `rf_qpsk_link.grc` `epy_block_depacketizer`, change `if bit_pos == 0:` back to **`if bit_pos == -1:`** (the `bit_pos == 0` check discards valid byte-aligned packets and breaks preamble search on `-1`).
+  - Sync the EOF-safe (`if n_in < 104:`) and `seq_num` jump-guarded depacketizer code from `iem_transceiver_complete_epy_block_depacketizer.py` (`feat/mcom-07`). Note: `<flowgraph>_epy_block_depacketizer.py` files ARE on GitHub (`rf_qpsk_link_epy_block_depacketizer.py`, `iem_transceiver_complete_epy_block_depacketizer.py`) and auto-generated by `grcc.exe` from `.grc`.
+  - Remove remaining legacy `bits_per_sample = 8` variable and change `qtgui_time_sink_x_0` `srate` from `samp_rate` to `audio_rate` (`48000`).
+  - **Acceptance Check before Push**: Compile cleanly via `grcc.exe rf_qpsk_link.grc`, verify `rx_rf_qpsk_48k.wav` (~`288 KB`, audible recovery, `SNR > 35 dB` aligned), then commit & push to `feat/mcom-03`.
   - *(Note: `digital.symbol_sync_cc` hides the constellation field in GRC when `TED_GARDNER` is selected because Gardner is non-data-aided; no change needed there.)*
 
 ---
@@ -113,15 +121,24 @@ Teammates do **NOT** need to wait for `MCOM-07` to execute the following work im
 
 ---
 
-## MCOM-07: Multipath Equalization (LMS) & Latency Audit (GATE-5 — Van Phuong) `[TODO]`
+## MCOM-07: Multipath Equalization (LMS) & Latency Audit (GATE-5 — Van Phuong) `[PASS]`
 
-- [ ] **Frequency-Selective Multipath + LMS Linear Equalizer (`iem_transceiver_complete.grc`)**:
-  - Integrate 2/3-ray multipath delay spread channel ($\tau > 0.5\,T_s$) and `digital.linear_equalizer` with `digital.adaptive_algorithm_lms` (`num_taps=15`).
-  - Unify receiver order (`Rx Dual RRC -> MRC -> Symbol Sync -> Costas -> LMS EQ`) across code and documentation.
-- [ ] **Simulation-Domain Algorithmic Latency Probe (`measure_latency.py`)**:
-  - Empirically measure delay via impulse injection and/or GNU Radio stream tags (`tag.offset`), verifying $T_{\text{alg}} \le 5.0\text{ ms}$ (excluding OS soundcard I/O).
-- [ ] **Physics & Repo Cleanup**:
-  - Reconcile `sym_rate` (`416 ksym/s` uncoded / `832 ksym/s` FEC), `fDTs` physical velocity table, and latency budget formulas across `WIRELESS_IEM_TRANSCEIVER_MASTER_PLAN.md`, `AGENT_ONBOARDING_GUIDE.md`, `AGENTS.md`, `README.md`, and `decisions.md` (mark `ADR-001` and `ADR-004` as superseded/deferred).
+### Completed `[PASS]`
+- [x] **Complete Multipath + MRC + LMS Flowgraph (`iem_transceiver_complete.grc/.py`)**:
+  - Compiled cleanly via `C:\ProgramData\radioconda\Scripts\grcc.exe` (`exit=0`).
+  - Unified receiver chain: `Tx RRC -> 2-Ray Multipath ISI (tau=1.5*Ts=6 samples, alpha=0.5*exp(j*pi/4)) -> 2-Branch Rayleigh + AWGN -> Dual Rx RRC (+ 22-sample CSI delay alignment) -> MRC -> AGC (1e-3) -> Symbol Sync (TED_GARDNER, osps=2) -> 15-Tap T/2 Fractionally-Spaced LMS Equalizer (sps=2, mu=0.005) -> Costas Loop -> Demod -> map_bb([0,1,3,2]) -> Diff Decoder -> Depacketizer -> WAV Sink`.
+  - Added `digital.map_bb([0, 1, 3, 2])` before/after `chunks_to_symbols`/`constellation_decoder` for full 90-degree Costas phase invariance, and fixed EOF packet handling (`n_in >= 104`) + `seq_num` jump guard in `iem_transceiver_complete_epy_block_depacketizer.py`.
+  - Verified full end-to-end audio recovery under Multipath ISI + 2-branch Rayleigh (`fDTs=0.001`, `noise_amp=0.08`): `143,856 / 144,000` samples (`99.90%`), `2,997` packets received, `lost_pkts = 0`, aligned `SNR = 71.15 dB`, `corr = 1.000000` (`rx_iem_complete_48k.wav`, `287,756 bytes`).
+- [x] **Multipath ISI Constellation & EVM Verification (`measure_latency.py`, Criterion A4)**:
+  - Before LMS EQ: `EVM = 58.99% (-4.58 dB)`, `SER = 0.730402`.
+  - After 15-tap $T_s/2$ LMS EQ (`mu = 0.005`): `EVM = 10.17% (-19.85 dB)`, `SER = 0.000000` (**`15.27 dB` EVM reduction**).
+  - Saved publication-ready vector/raster plots: `constellation_lms_comparison.png` and `constellation_lms_comparison.pdf`.
+- [x] **Empirical Simulation-Domain Algorithmic Latency Audit (`measure_latency.py`, Criterion A5)**:
+  - Single-Source-of-Truth physics locked: `832,000 bps` framed (`48 kHz` 16-bit PCM, `104 B/pkt`); Uncoded `416 ksym/s` (`1.664 MSps`, $T_s = 2.4038\ \mu\text{s}$); Coded $R=1/2$ `832 ksym/s` (`3.328 MSps`, $T_s = 1.2019\ \mu\text{s}$).
+  - Non-periodic chirp/impulse audio framing probe (`1.0000 ms`) + RF cross-correlation probe (`11 syms` = `0.0264 ms` uncoded / `0.0132 ms` coded) + Soft Viterbi `CC_STREAMING` causal traceback (`30 bits` = `0.0361 ms`).
+  - **Measured Total Algorithmic Latency**: **`1.0264 ms`** (Uncoded) and **`1.0493 ms`** (Coded $K=7, R=1/2$) — well below `5.000 ms` KPI (`> 3.95 ms` margin).
+- [x] **Repo & Documentation Cleanup**:
+  - Updated `AGENTS.md`, `README.md`, `WIRELESS_IEM_TRANSCEIVER_MASTER_PLAN.md`, and `decisions.md` (`ADR-009`; marked `ADR-001` and `ADR-004` as `[SUPERSEDED / DEFERRED]`).
 
 ---
 
