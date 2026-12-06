@@ -34,6 +34,7 @@ venv.bak/
 # IDE settings
 .vscode/
 .idea/
+graphify-out/
 
 # Operating System files
 Thumbs.db
