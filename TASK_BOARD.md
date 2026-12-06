@@ -61,20 +61,29 @@ Teammates do **NOT** need to wait for `MCOM-07` to execute the following work im
   - Bypassed/separated `selective_fading_model` (GATE-4) and `linear_equalizer` CMA (GATE-5) from the GATE-3 AWGN baseline.
   - Verified `rx_rf_qpsk_48k.wav` (`287,852 bytes`, `48000 Hz`, 16-bit PCM): `99.93%` sample recovery (`143,904 / 144,000`; Packet 0 dropped during sync lock and last packet dropped at EOF). True aligned recovery (`d1[48:]` vs `d2[0:]`) is bit-exact within 1 LSB: correlation = `1.000000`, SNR = `84.85 dB` *(previous `38.97 dB` / `0.999937` reading was a 61-sample 440 Hz periodic alias)*.
 
-### Required Fixes `[TODO]`
-- [ ] **Forward Error Correction (FEC) & Differential Coding Conflict**:
-  - Add `fec.cc_encoder_make` (Tx) and soft-decision `fec.cc_decoder_make` via `fec.extended_decoder` (Rx) with `K=7`, `rate=2` (`R=1/2`), polynomials `[0o171, 0o133]`.
-  - Resolve conflict between hard-decision `diff_encoder_bb(4)` / `diff_decoder_bb(4)` and Soft Viterbi decoding: either remove `diff_encoder_bb`/`diff_decoder_bb` and resolve Costas 90-degree phase ambiguity via preamble/quadrant rotation, or explicitly isolate/document hard-decision trade-offs. Do NOT feed unpacked `{0,1}` FEC bits directly into `diff_encoder_bb(4)` + QPSK `chunks_to_symbols_bc`.
-  - Update `sym_rate` to `832000` (`samp_rate = 3328000`, `sps = 4`) to account for the `R=1/2` code rate and re-verify `rx_rf_qpsk_48k.wav` recovery.
-  - Clean up / supersede the broken `origin/feat/qpsk-with-fec` draft (`QPSK (with FEC) (1).grc`, which has `samp_rate = 332800` = 0.4 sps and `fec_generic_encoder_0 -> diff_encoder_bb(4)` mismatch).
-- [ ] **Depacketizer & Flowgraph Cleanup (`rf_qpsk_link` & `diversity_rayleigh_link`)**:
-  - Fix EOF packet drop in `*_epy_block_depacketizer.py` (`if n_in < 105: return 0` drops the final 104-byte packet when `bit_pos == 0`).
-  - Guard `seq_num` continuity tracking against single-bit header corruption inflating `total_lost` (or add header CRC).
-  - Remove legacy `bits_per_sample = 8` / `variable_0 = 0` variables and fix `qtgui_time_sink_x_0` rate (`audio_rate = 48000`, not `samp_rate`) in `rf_qpsk_link.py`.
-- [ ] **Architecture & Physics Reconciliation (Docs + Master Plan)**:
-  - Unify receiver block order between code and Master Plan (`Rx Dual RRC -> MRC -> Symbol Sync -> Costas -> LMS EQ`).
-  - Reconcile `sym_rate` (`416 ksym/s` uncoded / `832 ksym/s` FEC), `fDTs` physical velocity mapping, and the algorithmic latency budget (`<= 5.0 ms`) across `WIRELESS_IEM_TRANSCEIVER_MASTER_PLAN.md`, `AGENT_ONBOARDING_GUIDE.md`, `AGENTS.md`, and `decisions.md`.
+### Review Progress on `origin/feat/mcom-03` (`91f9034`) `[IN PROGRESS]`
+- [x] **Progress verified** (Quang Thien): fixed `samp_rate = 3328000` (`sym_rate = 832000`), removed `diff_encoder_bb` / `diff_decoder_bb`, added `blocks_pack_k_bits_bb(k=2)` before `chunks_to_symbols_xx_0`, re-enabled `fec_generic_decoder_0` in `QPSK-with-FEC.grc`, and deleted unused `variable_0 = 0` in `rf_qpsk_link.grc`.
+- Reference branch for `MCOM-03` is `origin/feat/mcom-03`; `origin/feat/qpsk-with-fec` (`6ef2ba3`) is superseded.
+
+### Required Fixes to Finalize `MCOM-03` (push directly to `feat/mcom-03`) `[TODO]`
+- [ ] **1. Port the valid Tx FEC chain into `rf_qpsk_link.grc` and remove `QPSK-with-FEC.grc`**:
+  - Move `cc_enc`, `cc_dec` (`K=7, R=1/2, polys=[0o171, 0o133], CC_STREAMING`), `sym_rate = 832000`, `samp_rate = 3328000`, and the Tx chain `epy_block_packetizer -> packed_to_unpacked_bb(1, MSB) -> fec_generic_encoder(cc_enc) -> pack_k_bits_bb(2) -> chunks_to_symbols_bc` from `QPSK-with-FEC.grc` into `rf_qpsk_link.grc`.
+  - Drop `epy_block_0` (Preamble Inserter): it is a `gr.sync_block` with a 256->288 rate mismatch and `epy_block_packetizer` already embeds the `0xAC62AC62` preamble.
+  - Delete `QPSK-with-FEC.grc` (legacy `16 kHz` / 8-bit / `audio_sink` base without GATE-2 framing).
+- [ ] **2. Fix the Rx soft-decision Viterbi chain and 90-degree phase resolution**:
+  - Replace `constellation_decoder_cb -> fec_generic_decoder(byte) -> unpacked_to_packed(8)` with:
+    `costas_loop_cc(order=4) -> [4-quadrant phase ambiguity resolver] -> digital.constellation_soft_decoder_cf(qpsk_const) -> fec.extended_decoder(cc_dec, threading='none', puncpat='11') -> blocks_unpacked_to_packed_xx(bits_per_chunk=1, MSB) -> epy_block_depacketizer -> blocks_wavfile_sink('rx_rf_qpsk_48k.wav')`.
+- [ ] **3. Fix `rf_qpsk_link.grc` depacketizer, cleanup, and verify audio**:
+  - Revert `if bit_pos == 0:` to `if bit_pos == -1:` in `epy_block_depacketizer`; sync the EOF-safe (`n_in >= 104`) and `seq_num` jump-guarded depacketizer from `feat/mcom-07` (`iem_transceiver_complete_epy_block_depacketizer.py`).
+  - Remove legacy `bits_per_sample = 8`; set `qtgui_time_sink_x_0` rate to `audio_rate` (`48000`, not `samp_rate`).
+  - Compile via `grcc.exe rf_qpsk_link.grc`, verify `rx_rf_qpsk_48k.wav` (~288 KB, audible), then commit and push to `feat/mcom-03`.
   - *(Note: `digital.symbol_sync_cc` hides the constellation field in GRC when `TED_GARDNER` is selected because Gardner is non-data-aided; no change needed there.)*
+- [ ] **4. Architecture & physics reconciliation (docs)**: `MCOM-07` (`ADR-009`) already fixed `sym_rate` / `fDTs` / latency tables in the Master Plan and `decisions.md`; no further doc work remains for `MCOM-03`.
+
+### Fallback Plan (two operating modes)
+- **Mode A, Uncoded**: `iem_transceiver_complete.grc` (`feat/mcom-07`) is the primary audio demo (`SNR = 71.15 dB`, `T_alg = 1.0264 ms`).
+- **Mode B, Coded K=7 R=1/2**: coding gain `4.77 dB` (`ber_sweep.py`) and `T_alg = 1.0493 ms` (`measure_latency.py`) already verified; the audio `.grc` for Mode B depends on the steps above.
+- If FEC on the audio flowgraph is not stable by the 08/12 freeze, the defense still covers criteria A1-A6 with Mode A plus the Coded vs Uncoded BER/latency benchmarks.
 
 ---
 
