@@ -3,7 +3,6 @@ import struct
 from gnuradio import gr
 
 PREAMBLE = bytes([0xAC, 0x62, 0xAC, 0x62])
-PREAMBLE_BITS = np.unpackbits(np.frombuffer(PREAMBLE, dtype=np.uint8))
 
 class blk(gr.basic_block):
     def __init__(self, frame_samples=48):
@@ -11,10 +10,11 @@ class blk(gr.basic_block):
         self.frame_samples = frame_samples
         self.last_seq = -1
         self.total_lost = 0
+        self.total_received = 0
         self.set_output_multiple(48)
     def forecast(self, noutput_items, ninputs):
         n_pkts = (noutput_items + 47) // 48
-        return [n_pkts * 104 + 1]
+        return [n_pkts * 104]
     def _find_preamble_bit(self, byte_arr):
         bits = np.unpackbits(byte_arr)
         for shift in range(8):
@@ -28,7 +28,7 @@ class blk(gr.basic_block):
         out0 = output_items[0]
         n_in = len(in0)
         n_out = len(out0)
-        if n_in < 105:
+        if n_in < 104:
             return 0
         search_bytes = min(n_in, 512)
         bit_pos = self._find_preamble_bit(in0[:search_bytes])
@@ -38,12 +38,15 @@ class blk(gr.basic_block):
         if bit_pos >= 8:
             self.consume(0, bit_pos // 8)
             return 0
-        # 0 <= bit_pos < 8: read aligned 104-byte packets starting at bit_pos
-        n_pkts = min((n_in - 1) // 104, n_out // 48)
+        extra = 0 if bit_pos == 0 else 1
+        n_pkts = min((n_in - extra) // 104, n_out // 48)
         if n_pkts == 0:
             return 0
-        raw_bits = np.unpackbits(in0[:n_pkts * 104 + 1])[bit_pos : bit_pos + n_pkts * 104 * 8]
-        aligned = np.packbits(raw_bits).tobytes()
+        if bit_pos == 0:
+            aligned = in0[:n_pkts * 104].tobytes()
+        else:
+            raw_bits = np.unpackbits(in0[:n_pkts * 104 + 1])[bit_pos : bit_pos + n_pkts * 104 * 8]
+            aligned = np.packbits(raw_bits).tobytes()
         valid = 0
         for i in range(n_pkts):
             off = i * 104
@@ -57,9 +60,11 @@ class blk(gr.basic_block):
             valid += 1
             if self.last_seq >= 0:
                 exp = (self.last_seq + 1) & 0xFFFF
-                if seq_num != exp:
-                    self.total_lost += (seq_num - exp) & 0xFFFF
+                gap = (seq_num - exp) & 0xFFFF
+                if 0 < gap < 1000:
+                    self.total_lost += gap
             self.last_seq = seq_num
+            self.total_received += 1
         if valid > 0:
             self.consume(0, valid * 104)
             return valid * 48
