@@ -68,17 +68,15 @@ class rf_qpsk_link(gr.top_block, Qt.QWidget):
         ##################################################
         # Variables
         ##################################################
-        self.variable_0 = variable_0 = 0
-        self.sym_rate = sym_rate = 416000
+        self.sym_rate = sym_rate = 832000
         self.sps = sps = 4
-        self.samp_rate = samp_rate = 1664000
+        self.samp_rate = samp_rate = 3328000
         self.qpsk_const = qpsk_const = digital.constellation_qpsk().base()
         self.qpsk_const.set_npwr(1.0)
         self.qpsk_const.gen_soft_dec_lut(8)
         self.ntaps = ntaps = 45
         self.cc_enc = cc_enc = fec.cc_encoder_make(4096, 7, 2, [0o171, 0o133], 0, fec.CC_STREAMING, False)
         self.cc_dec = cc_dec = fec.cc_decoder_make(4096, 7, 2, [0o171, 0o133], 0, -1, fec.CC_STREAMING, False)
-        self.bits_per_sample = bits_per_sample = 8
         self.audio_rate = audio_rate = 48000
         self.alpha = alpha = 0.35
 
@@ -345,12 +343,6 @@ class rf_qpsk_link(gr.top_block, Qt.QWidget):
 
         event.accept()
 
-    def get_variable_0(self):
-        return self.variable_0
-
-    def set_variable_0(self, variable_0):
-        self.variable_0 = variable_0
-
     def get_sym_rate(self):
         return self.sym_rate
 
@@ -403,12 +395,6 @@ class rf_qpsk_link(gr.top_block, Qt.QWidget):
 
     def set_cc_dec(self, cc_dec):
         self.cc_dec = cc_dec
-
-    def get_bits_per_sample(self):
-        return self.bits_per_sample
-
-    def set_bits_per_sample(self, bits_per_sample):
-        self.bits_per_sample = bits_per_sample
 
     def get_audio_rate(self):
         return self.audio_rate

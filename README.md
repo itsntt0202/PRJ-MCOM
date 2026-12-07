@@ -5,7 +5,7 @@
 > - **Institution**: Vietnamese-German University (VGU)
 > - **Instructor**: Dr. Nguyen Tuan Khanh
 > - **Team Trio**: Nguyễn Huỳnh Vân Phương, Quang Thiện, Thùy Tiên
-> - **Current Progress**: GATE-1, GATE-2, MCOM-04, MCOM-05 & MCOM-07 Completed (58% across 10 work packages). MCOM-03 FEC, MCOM-06, MCOM-08 & MCOM-09 in progress.
+> - **Current Progress**: GATE-1..GATE-4 & MCOM-07 Completed, MCOM-09 Slide Deck Built (73% across 10 work packages). Remaining: MCOM-08 (QT GUI + Audio Test), MCOM-09 (Script, Video Demo, Technical Report), MCOM-10 (Freeze, Rehearsal, Defense & Moodle Upload).
 
 ---
 
@@ -37,11 +37,13 @@ PRJ-MCOM/
 |-- pcm_framing.py                            # GATE-2: PCMPacketizerBlock & PCMDepacketizerBlock (104 B/pkt)
 |-- baseband_audio_link.grc / .py             # GATE-2: Baseband loopback flowgraph
 |-- smoke_test_baseband.py                    # GATE-2: Headless baseband verification script
-|-- rf_qpsk_link.grc / .py                    # GATE-3 (MCOM-03): AWGN QPSK transceiver (FEC pending)
+|-- rf_qpsk_link.grc / .py                    # GATE-3 (MCOM-03): AWGN QPSK + Soft Viterbi FEC + PCM framing
 |-- ber_sweep.py                              # GATE-3 (MCOM-04): Headless GNU Radio AWGN BER & Soft Viterbi sweep
 |-- awgn_ber_qpsk.png / .pdf                  # GATE-3 (MCOM-04): AWGN BER validation curves
 |-- mrc_diversity_block.py                    # GATE-4 (MCOM-05): Custom 2-branch Genie-Aided MRC sync block
 |-- diversity_rayleigh_link.grc / .py         # GATE-4 (MCOM-05): Dual-branch Rayleigh + MRC flowgraph
+|-- fading_benchmark.py                       # GATE-4 (MCOM-06): Multi-Doppler Rayleigh MRC benchmark
+|-- rayleigh_mrc_doppler_comparison.png/.pdf  # GATE-4 (MCOM-06): Multi-Doppler BER & MRC diversity gain curves
 |-- iem_transceiver_complete.grc / .py        # GATE-5 (MCOM-07): Complete Multipath ISI + MRC + T/2 LMS EQ transceiver
 |-- measure_latency.py                        # GATE-5 (MCOM-07): Empirical algorithmic latency & LMS EVM audit
 `-- constellation_lms_comparison.png / .pdf   # GATE-5 (MCOM-07): Pre-EQ vs Post-LMS-EQ QPSK constellation
@@ -55,11 +57,12 @@ PRJ-MCOM/
 | :--- | :---: | :--- | :---: | :---: |
 | **GATE-1** | 23/09/2026 | Topic Registration & Approval | Vân Phương | Completed |
 | **GATE-2** | 18/11/2026 | Baseband Framing + Headless Smoke Flowgraph ($T_{\text{framing}} = 1.0\text{ ms}$) | Vân Phương | Completed |
-| **GATE-3** | 24/11/2026 | QPSK Modem, RRC, Symbol Sync, Costas, Viterbi FEC (`MCOM-03`) + `ber_sweep.py` (`MCOM-04`) | Quang Thiện & Thùy Tiên | In Progress (MCOM-04 Done) |
-| **GATE-4** | 30/11/2026 | 2-Branch Rayleigh + MRC Block (`MCOM-05`) + Multi-Doppler Sweeps (`MCOM-06`) | Vân Phương & Thùy Tiên | In Progress (MCOM-05 Done) |
-| **GATE-5** | 05/12/2026 | $T_s/2$ LMS Adaptive Equalizer + Latency Audit (`MCOM-07`) + QT GUI & Audio Test (`MCOM-08`) | Vân Phương, Thùy Tiên & Quang Thiện | In Progress (MCOM-07 Done) |
-| **GATE-6** | 08/12/2026 | IEEE Report & 20-min Slides (Vân Phương), Presentation Script & Video Demo (Thùy Tiên & Quang Thiện) | All 3 Members | Upcoming |
-| **DEFENSE** | 09/12/2026 13:30 | Confirmed 20-min Presentation (Wed 09/12, 13:30) | All 3 Members | Confirmed |
+| **GATE-3** | 24/11/2026 | QPSK Modem, RRC, Symbol Sync, Costas, Viterbi FEC (`MCOM-03`) + `ber_sweep.py` (`MCOM-04`) | Quang Thiện & Thùy Tiên | Completed |
+| **GATE-4** | 30/11/2026 | 2-Branch Rayleigh + MRC Block (`MCOM-05`) + Multi-Doppler Sweeps (`MCOM-06`) | Vân Phương & Thùy Tiên | Completed |
+| **GATE-5** | 05/12/2026 | $T_s/2$ LMS Adaptive Equalizer + Latency Audit (`MCOM-07`) + QT GUI & Audio Test (`MCOM-08`) | Vân Phương, Thùy Tiên & Quang Thiện | In Progress (MCOM-07 Done; MCOM-08 Pending) |
+| **GATE-6A** | 08/12/2026 | Code & Slide Freeze: 20-min Slides (Vân Phương), Script & Video Demo (Thùy Tiên & Quang Thiện) | All 3 Members | In Progress (Slidev Deck Built; Script & Video Pending) |
+| **DEFENSE** | 09/12/2026 13:30 | Confirmed 20-min Presentation + 10-min Q&A (Dr. Khanh & MSc. Nhu) | All 3 Members | Confirmed |
+| **GATE-6B** | 17/12/2026 16:00 | Official Moodle Submission: Slides + Technical Report (`conference-template-a4.docx` / `JTE-Template-Eng-01.2026.docx`) | Vân Phương (cùng nhóm) | Upcoming |
 
 ---
 

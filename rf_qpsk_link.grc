@@ -57,18 +57,6 @@ blocks:
     coordinate: [200, 12]
     rotation: 0
     state: enabled
-- name: bits_per_sample
-  id: variable
-  parameters:
-    comment: ''
-    value: '8'
-  states:
-    bus_sink: false
-    bus_source: false
-    bus_structure: null
-    coordinate: [312, 12.0]
-    rotation: 0
-    state: enabled
 - name: cc_dec
   id: variable
   parameters:
@@ -130,7 +118,7 @@ blocks:
   id: variable
   parameters:
     comment: ''
-    value: '1664000'
+    value: '3328000'
   states:
     bus_sink: false
     bus_source: false
@@ -154,24 +142,12 @@ blocks:
   id: variable
   parameters:
     comment: ''
-    value: '416000'
+    value: '832000'
   states:
     bus_sink: false
     bus_source: false
     bus_structure: null
     coordinate: [456, 12.0]
-    rotation: 0
-    state: enabled
-- name: variable_0
-  id: variable
-  parameters:
-    comment: ''
-    value: '0'
-  states:
-    bus_sink: false
-    bus_source: false
-    bus_structure: null
-    coordinate: [648, 12.0]
     rotation: 0
     state: enabled
 - name: analog_agc_xx_0
