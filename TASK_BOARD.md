@@ -16,7 +16,7 @@
 | **MCOM-03** | GATE-3 | Quang Thien | Digital Modem Transceiver, FEC & Synchronization (`rf_qpsk_link.grc/.py`) | `[IN PROGRESS]` (~80% — FEC & Cleanup Remaining) |
 | **MCOM-04** | GATE-3 | Thuy Tien | Automated Headless BER Sweep Testbed (`ber_sweep.py`, `awgn_ber_qpsk.*`) | `[PASS]` Completed |
 | **MCOM-05** | GATE-4 | Van Phuong | Dual-Branch Rayleigh Fading & Custom MRC Block (`mrc_diversity_block.py`, `diversity_rayleigh_link.grc/.py`) | `[PASS]` Completed (Handoff Ready) |
-| **MCOM-06** | GATE-4 | Thuy Tien | Multi-Doppler Rayleigh Benchmarking & Diversity Gain (`fading_benchmark.py`) | `[TODO]` Unblocked Now |
+| **MCOM-06** | GATE-4 | Thuy Tien | Multi-Doppler Rayleigh Benchmarking & Diversity Gain (`fading_benchmark.py`) | `[PASS]` Completed (`feat/mcom-06-08`) |
 | **MCOM-07** | GATE-5 | Van Phuong | LMS Linear Equalizer, Algorithmic Latency Probe (`<= 5 ms`) & Physics/Doc Reconciliation | `[PASS]` Completed (`feat/mcom-07`) |
 | **MCOM-08** | GATE-5 | Thuy Tien & Quang Thien | QT GUI Dashboard (`iem_transceiver_gui.grc`) & Presentation Laptop Audio Test | `[TODO]` Unblocked Now (Build on `iem_transceiver_complete.grc`) |
 | **MCOM-09** | GATE-6 | All 3 (Swapped) | Report + Slides (**Van Phuong**) / 20-min Presentation Script + Video Demo (**Thuy Tien & Quang Thien**) | `[TODO]` Script Draft Unblocked Now |
@@ -112,12 +112,19 @@ Teammates do **NOT** need to wait for `MCOM-07` to execute the following work im
 
 ---
 
-## MCOM-06: Multi-Doppler Rayleigh Benchmarking (`[TODO]` — Teammate Handoff Notes)
+## MCOM-06: Multi-Doppler Rayleigh Benchmarking (GATE-4 — Thuy Tien) `[PASS]`
 
-- [ ] **Headless Benchmark Script (`fading_benchmark.py`) & Curves (`rayleigh_mrc_doppler_comparison.png/.pdf`)**:
-  - **Import MRC Block Directly**: Import `mrc_combiner` from `mrc_diversity_block.py` inside a headless `gr.top_block` (similar to `ber_sweep.py`); do not depend on `diversity_rayleigh_link.py` GUI sinks or `rf_qpsk_link.py`.
-  - **`fDTs` Boundary Warning**: Sweep normalized `fDTs` values directly (`1e-4`, `1e-3`, `1e-2`) on `channels.fading_model(8, fDTs, False, 0.0, seed)` paired with twin shadow CSI (`1+0j`, identical seeds `101` / `202`). **Do NOT hardcode physical stage velocity `v (m/s)` labels** into plot legends/titles yet — at `samp_rate = 1,664,000` (or symbol-rate `416,000`), `fDTs = 1e-3` does NOT correspond to `v = 1.5 m/s` (`f_D = 12 Hz`); the physical velocity mapping table will be reconciled tonight.
-  - **Block Placement for `fading_benchmark.py`**: For symbol-level / matched-filtered MRC benchmarking, prefer `Rx Dual RRC -> MRC` (apply `rrc_rx` per branch before `mrc_combiner`, or run symbol-rate flat fading `s -> h*s + n -> mrc_combiner` as in `mrc_diversity_block.py` unit tests) so MRC combines matched-filtered outputs without pre-RRC noise penalty. Keep Uncoded QPSK vs Coded QPSK (K=7, R=1/2 Soft Viterbi) clearly separated.
+- [x] **Headless Benchmark Script (`fading_benchmark.py`) & Curves (`rayleigh_mrc_doppler_comparison.png/.pdf`)**:
+  - **Direct `mrc_combiner` Import & Architecture**: Imported `mrc_combiner` from `mrc_diversity_block.py` inside headless `gr.top_block` pipelines using `Dual Rx RRC (+ 22-tap CSI delay) -> mrc_combiner` across normalized `fDTs` $\in \{10^{-4}, 10^{-3}, 10^{-2}\}$ (labeled strictly by normalized $f_D T_s$, without hardcoded physical velocity labels).
+  - **Uncoded QPSK Validation vs Proakis Theory (`BER = 1e-3`, Theory `L=1: 23.97 dB`, `L=2 MRC: 11.09 dB`, `Gain = 12.87 dB`)**:
+    - `fDTs = 1e-4`: `L=1 = 24.17 dB`, `L=2 MRC = 10.51 dB`, Diversity Gain = **`13.66 dB`** `[PASS]`.
+    - `fDTs = 1e-3`: `L=1 = 23.59 dB`, `L=2 MRC = 10.31 dB`, Diversity Gain = **`13.27 dB`** `[PASS]`.
+    - `fDTs = 1e-2`: `L=1 = 23.35 dB`, `L=2 MRC = 10.67 dB`, Diversity Gain = **`12.68 dB`** `[PASS]`.
+  - **Coded QPSK FEC (`K=7, R=1/2` Soft Viterbi with Analytical CSI-Weighted LLR, `BER = 1e-3`)**:
+    - `fDTs = 1e-4`: `L=1 = 25.98 dB`, `L=2 MRC = 10.75 dB`, Diversity Gain = **`15.24 dB`** `[PASS]`.
+    - `fDTs = 1e-3`: `L=1 = 20.25 dB`, `L=2 MRC = 8.98 dB`, Diversity Gain = **`11.27 dB`** `[PASS]`.
+    - `fDTs = 1e-2`: `L=1 = 11.72 dB`, `L=2 MRC = 4.50 dB`, Diversity Gain = **`7.22 dB`** `[PASS]`.
+  - **Criterion A3 (`>= 3.00 dB` MRC Diversity Gain @ `BER = 1e-3`)**: Verified **`PASS`** across all 6 configurations; saved `rayleigh_mrc_doppler_comparison.png` and `rayleigh_mrc_doppler_comparison.pdf`.
 
 ---
 
