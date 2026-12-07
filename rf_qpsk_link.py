@@ -15,6 +15,7 @@ from gnuradio import blocks
 from gnuradio import channels
 from gnuradio import digital
 from gnuradio import filter
+from gnuradio import fec
 from gnuradio.filter import firdes
 from gnuradio import gr
 from gnuradio.fft import window
@@ -73,7 +74,10 @@ class rf_qpsk_link(gr.top_block, Qt.QWidget):
         self.samp_rate = samp_rate = 1664000
         self.qpsk_const = qpsk_const = digital.constellation_qpsk().base()
         self.qpsk_const.set_npwr(1.0)
+        self.qpsk_const.gen_soft_dec_lut(8)
         self.ntaps = ntaps = 45
+        self.cc_enc = cc_enc = fec.cc_encoder_make(4096, 7, 2, [0o171, 0o133], 0, fec.CC_STREAMING, False)
+        self.cc_dec = cc_dec = fec.cc_decoder_make(4096, 7, 2, [0o171, 0o133], 0, -1, fec.CC_STREAMING, False)
         self.bits_per_sample = bits_per_sample = 8
         self.audio_rate = audio_rate = 48000
         self.alpha = alpha = 0.35
@@ -100,7 +104,7 @@ class rf_qpsk_link(gr.top_block, Qt.QWidget):
                 ntaps))
         self.qtgui_time_sink_x_0 = qtgui.time_sink_f(
             1024, #size
-            samp_rate, #samp_rate
+            audio_rate, #samp_rate
             "", #name
             1, #number of inputs
             None # parent
@@ -271,6 +275,8 @@ class rf_qpsk_link(gr.top_block, Qt.QWidget):
 
         self._qtgui_const_sink_x_0_win = sip.wrapinstance(self.qtgui_const_sink_x_0.qwidget(), Qt.QWidget)
         self.top_layout.addWidget(self._qtgui_const_sink_x_0_win)
+        self.fec_extended_encoder_0 = fec.extended_encoder(encoder_obj_list=cc_enc, threading= None, puncpat='11')
+        self.fec_extended_decoder_0 = fec.extended_decoder(decoder_obj_list=cc_dec, threading= None, ann=None, puncpat='11', integration_period=10000)
         self.epy_block_packetizer = epy_block_packetizer.blk(frame_samples=48)
         self.epy_block_depacketizer = epy_block_depacketizer.blk(frame_samples=48)
         self.digital_symbol_sync_xx_0 = digital.symbol_sync_cc(
@@ -285,10 +291,8 @@ class rf_qpsk_link(gr.top_block, Qt.QWidget):
             digital.IR_MMSE_8TAP,
             128,
             [])
-        self.digital_diff_encoder_bb_0 = digital.diff_encoder_bb(4, digital.DIFF_DIFFERENTIAL)
-        self.digital_diff_decoder_bb_0 = digital.diff_decoder_bb(4, digital.DIFF_DIFFERENTIAL)
-        self.digital_costas_loop_cc_0 = digital.costas_loop_cc(0.0628, 4, False)
-        self.digital_constellation_decoder_cb_0 = digital.constellation_decoder_cb(qpsk_const)
+        self.digital_costas_loop_cc_0 = digital.costas_loop_cc(0.01, 4, False)
+        self.digital_constellation_soft_decoder_cf_0 = digital.constellation_soft_decoder_cf(qpsk_const, -1)
         self.digital_chunks_to_symbols_xx_0 = digital.chunks_to_symbols_bc(qpsk_const.points(), 1)
         self.blocks_wavfile_source_0 = blocks.wavfile_source('test_audio_48k.wav', False)
         self.blocks_wavfile_sink_0 = blocks.wavfile_sink(
@@ -299,8 +303,9 @@ class rf_qpsk_link(gr.top_block, Qt.QWidget):
             blocks.FORMAT_PCM_16,
             False
             )
-        self.blocks_unpacked_to_packed_xx_0 = blocks.unpacked_to_packed_bb(2, gr.GR_MSB_FIRST)
-        self.blocks_packed_to_unpacked_xx_0 = blocks.packed_to_unpacked_bb(2, gr.GR_MSB_FIRST)
+        self.blocks_packed_to_unpacked_xx_0 = blocks.packed_to_unpacked_bb(1, gr.GR_MSB_FIRST)
+        self.blocks_pack_k_bits_bb_1 = blocks.pack_k_bits_bb(8)
+        self.blocks_pack_k_bits_bb_0 = blocks.pack_k_bits_bb(2)
         self.blocks_add_xx_0 = blocks.add_vcc(1)
         self.analog_noise_source_x_0 = analog.noise_source_c(analog.GR_GAUSSIAN, 0.05, 0)
         self.analog_agc_xx_0 = analog.agc_cc((1e-4), 1.0, 1.0, 65536)
@@ -313,19 +318,20 @@ class rf_qpsk_link(gr.top_block, Qt.QWidget):
         self.connect((self.analog_noise_source_x_0, 0), (self.blocks_add_xx_0, 1))
         self.connect((self.blocks_add_xx_0, 0), (self.analog_agc_xx_0, 0))
         self.connect((self.blocks_add_xx_0, 0), (self.qtgui_freq_sink_x_0, 0))
-        self.connect((self.blocks_packed_to_unpacked_xx_0, 0), (self.digital_diff_encoder_bb_0, 0))
-        self.connect((self.blocks_unpacked_to_packed_xx_0, 0), (self.epy_block_depacketizer, 0))
+        self.connect((self.blocks_pack_k_bits_bb_0, 0), (self.digital_chunks_to_symbols_xx_0, 0))
+        self.connect((self.blocks_pack_k_bits_bb_1, 0), (self.epy_block_depacketizer, 0))
+        self.connect((self.blocks_packed_to_unpacked_xx_0, 0), (self.fec_extended_encoder_0, 0))
         self.connect((self.blocks_wavfile_source_0, 0), (self.epy_block_packetizer, 0))
         self.connect((self.digital_chunks_to_symbols_xx_0, 0), (self.root_raised_cosine_filter_0, 0))
-        self.connect((self.digital_constellation_decoder_cb_0, 0), (self.digital_diff_decoder_bb_0, 0))
-        self.connect((self.digital_costas_loop_cc_0, 0), (self.digital_constellation_decoder_cb_0, 0))
+        self.connect((self.digital_constellation_soft_decoder_cf_0, 0), (self.fec_extended_decoder_0, 0))
+        self.connect((self.digital_costas_loop_cc_0, 0), (self.digital_constellation_soft_decoder_cf_0, 0))
         self.connect((self.digital_costas_loop_cc_0, 0), (self.qtgui_const_sink_x_0, 0))
-        self.connect((self.digital_diff_decoder_bb_0, 0), (self.blocks_unpacked_to_packed_xx_0, 0))
-        self.connect((self.digital_diff_encoder_bb_0, 0), (self.digital_chunks_to_symbols_xx_0, 0))
         self.connect((self.digital_symbol_sync_xx_0, 0), (self.digital_costas_loop_cc_0, 0))
         self.connect((self.epy_block_depacketizer, 0), (self.blocks_wavfile_sink_0, 0))
         self.connect((self.epy_block_depacketizer, 0), (self.qtgui_time_sink_x_0, 0))
         self.connect((self.epy_block_packetizer, 0), (self.blocks_packed_to_unpacked_xx_0, 0))
+        self.connect((self.fec_extended_decoder_0, 0), (self.blocks_pack_k_bits_bb_1, 0))
+        self.connect((self.fec_extended_encoder_0, 0), (self.blocks_pack_k_bits_bb_0, 0))
         self.connect((self.root_raised_cosine_filter_0, 0), (self.blocks_add_xx_0, 0))
         self.connect((self.root_raised_cosine_filter_0, 0), (self.qtgui_freq_sink_x_1, 0))
         self.connect((self.root_raised_cosine_filter_1, 0), (self.digital_symbol_sync_xx_0, 0))
@@ -368,7 +374,6 @@ class rf_qpsk_link(gr.top_block, Qt.QWidget):
         self.samp_rate = samp_rate
         self.qtgui_freq_sink_x_0.set_frequency_range(0, self.samp_rate)
         self.qtgui_freq_sink_x_1.set_frequency_range(0, self.samp_rate)
-        self.qtgui_time_sink_x_0.set_samp_rate(self.samp_rate)
         self.root_raised_cosine_filter_0.set_taps(firdes.root_raised_cosine(self.sps, self.samp_rate, self.sym_rate, 0.35, self.ntaps))
         self.root_raised_cosine_filter_1.set_taps(firdes.root_raised_cosine(1, self.samp_rate, self.sym_rate, 0.35, self.ntaps))
 
@@ -377,7 +382,7 @@ class rf_qpsk_link(gr.top_block, Qt.QWidget):
 
     def set_qpsk_const(self, qpsk_const):
         self.qpsk_const = qpsk_const
-        self.digital_constellation_decoder_cb_0.set_constellation(self.qpsk_const)
+        self.digital_constellation_soft_decoder_cf_0.set_constellation(self.qpsk_const)
 
     def get_ntaps(self):
         return self.ntaps
@@ -386,6 +391,18 @@ class rf_qpsk_link(gr.top_block, Qt.QWidget):
         self.ntaps = ntaps
         self.root_raised_cosine_filter_0.set_taps(firdes.root_raised_cosine(self.sps, self.samp_rate, self.sym_rate, 0.35, self.ntaps))
         self.root_raised_cosine_filter_1.set_taps(firdes.root_raised_cosine(1, self.samp_rate, self.sym_rate, 0.35, self.ntaps))
+
+    def get_cc_enc(self):
+        return self.cc_enc
+
+    def set_cc_enc(self, cc_enc):
+        self.cc_enc = cc_enc
+
+    def get_cc_dec(self):
+        return self.cc_dec
+
+    def set_cc_dec(self, cc_dec):
+        self.cc_dec = cc_dec
 
     def get_bits_per_sample(self):
         return self.bits_per_sample
@@ -398,6 +415,7 @@ class rf_qpsk_link(gr.top_block, Qt.QWidget):
 
     def set_audio_rate(self, audio_rate):
         self.audio_rate = audio_rate
+        self.qtgui_time_sink_x_0.set_samp_rate(self.audio_rate)
 
     def get_alpha(self):
         return self.alpha
