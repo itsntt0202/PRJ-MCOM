@@ -18,7 +18,7 @@
 | **MCOM-05** | GATE-4 | Van Phuong | Dual-Branch Rayleigh Fading & Custom MRC Block (`mrc_diversity_block.py`, `diversity_rayleigh_link.grc/.py`) | `[PASS]` Completed (Handoff Ready) |
 | **MCOM-06** | GATE-4 | Thuy Tien | Multi-Doppler Rayleigh Benchmarking & Diversity Gain (`fading_benchmark.py`) | `[PASS]` Completed (merged on `main`) |
 | **MCOM-07** | GATE-5 | Van Phuong | LMS Linear Equalizer, Algorithmic Latency Probe (`<= 5 ms`) & Physics/Doc Reconciliation | `[PASS]` Completed (merged on `main`) |
-| **MCOM-08** | GATE-5 | Thuy Tien & Quang Thien | QT GUI Dashboard (`iem_transceiver_gui.grc`) & Presentation Laptop Audio Test | `[TODO]` Unblocked Now (Build on `iem_transceiver_complete.grc`) |
+| **MCOM-08** | GATE-5 | Thuy Tien & Quang Thien | QT GUI Dashboard (`iem_transceiver_gui.grc`) & Presentation Laptop Audio Test | `[IN PROGRESS]` (50% — `iem_transceiver_gui.grc` built & verified; Presentation Laptop Audio Test remaining) |
 | **MCOM-09** | GATE-6 | All 3 (Swapped) | Slides (**08/12**) + Report (**17/12 16:00**, **Van Phuong**) / 20-min Script + Video Demo (**08/12**, **Thuy Tien & Quang Thien**) | `[IN PROGRESS]` (~30% — Slidev 20-slide deck built in `slides/`; Script + Video due 08/12; Technical Report due 17/12 16:00) |
 | **MCOM-10** | GATE-6 | All 3 Members | Code & Slide Freeze (**08/12**), 2x 20-min Rehearsals (**09/12 Defense**) & Moodle Upload (**17/12 16:00**) | `[TODO]` Scheduled (08/12 Freeze / 09/12 Defense / 17/12 16:00 Moodle) |
 
@@ -145,12 +145,13 @@ Teammates do **NOT** need to wait for `MCOM-07` to execute the following work im
 
 ---
 
-## MCOM-08: QT GUI Dashboard & Presentation Audio Test (GATE-5 — Thuy Tien & Quang Thien) `[TODO]`
+## MCOM-08: QT GUI Dashboard & Presentation Audio Test (GATE-5 — Thuy Tien & Quang Thien) `[IN PROGRESS]`
 
 - [ ] **Hardware Audio Playback Test (Thuy Tien — Unblocked Now)**:
-  - Test `audio.sink(48000)` vs `blocks.wavfile_sink` playback on the **exact laptop intended for defense on 09/12** using existing WAV outputs (`test_audio_48k.wav`, `rx_audio_48k.wav`, `rx_rf_qpsk_48k.wav`, `rx_mrc_rayleigh_48k.wav`). Document any `open_waveout_device()` issues and confirm WAV fallback playback.
-- [ ] **Real-Time QT GUI Dashboard (`iem_transceiver_gui.grc` — Quang Thien & Thuy Tien)**:
-  - Build GUI shell on `diversity_rayleigh_link.grc`: pre/post-processing `qtgui.const_sink_c`, `qtgui.freq_sink_c`, audio `qtgui.time_sink_f` (`audio_rate = 48000`), PLR / `total_lost` indicator, and live bypass checkboxes (`enable_branch2` for MRC now; add LMS bypass once `MCOM-07` lands).
+  - Test `audio.sink(48000)` vs `blocks.wavfile_sink` playback on the **exact laptop intended for defense on 09/12** using existing WAV outputs (`test_audio_48k.wav`, `rx_audio_48k.wav`, `rx_rf_qpsk_48k.wav`, `rx_mrc_rayleigh_48k.wav`, `rx_iem_complete_48k.wav`). Document any `open_waveout_device()` issues and confirm WAV fallback playback.
+- [x] **Real-Time QT GUI Dashboard (`iem_transceiver_gui.grc` — Completed & Verified)**:
+  - Built interactive real-time QT GUI live-demo flowgraph `iem_transceiver_gui.grc/.py` directly from `iem_transceiver_complete.grc` (`repeat=True`, 48 kHz `blocks.throttle2`, 2x2 projector grid with Pre-EQ vs Post-LMS-EQ constellations, Post-MRC RF spectrum, 48 kHz audio waveform, `enable_branch2` MRC CheckBox, `noise_amp` slider, and `isi_gain` slider).
+  - Compiled cleanly via `grcc.exe` (`exit=0`) and verified 4-second live runtime callbacks (`set_enable_branch2`, `set_isi_gain`, `set_noise_amp`) with continuous packet flow (`2,913` packets received; `17` lost only during `enable_branch2=False` 1-branch toggle).
 
 ---
 
