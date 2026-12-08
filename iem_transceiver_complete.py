@@ -470,11 +470,11 @@ class iem_transceiver_complete(gr.top_block, Qt.QWidget):
 
     def set_ntaps(self, ntaps):
         self.ntaps = ntaps
+        self.blocks_delay_csi_1.set_dly(int(((self.ntaps - 1) // 2)))
+        self.blocks_delay_csi_2.set_dly(int(((self.ntaps - 1) // 2)))
         self.root_raised_cosine_filter_0.set_taps(firdes.root_raised_cosine(self.sps, self.samp_rate, self.sym_rate, self.alpha, self.ntaps))
         self.root_raised_cosine_filter_rx1.set_taps(firdes.root_raised_cosine(1, self.samp_rate, self.sym_rate, self.alpha, self.ntaps))
         self.root_raised_cosine_filter_rx2.set_taps(firdes.root_raised_cosine(1, self.samp_rate, self.sym_rate, self.alpha, self.ntaps))
-        self.blocks_delay_csi_1.set_dly(int(((self.ntaps - 1) // 2)))
-        self.blocks_delay_csi_2.set_dly(int(((self.ntaps - 1) // 2)))
 
     def get_noise_amp(self):
         return self.noise_amp

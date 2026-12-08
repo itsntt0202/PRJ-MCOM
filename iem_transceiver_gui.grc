@@ -7,8 +7,9 @@ options:
     comment: 'PRJ-MCOM MCOM-08 (GATE-5): Real-Time QT GUI Dashboard for Wireless IEM
       Transceiver (2-Branch Rayleigh MRC + 15-Tap Ts/2 LMS Equalizer)'
     copyright: ''
-    description: Interactive real-time GNU Radio QT GUI dashboard with live MRC diversity
-      toggle, Ts/2 LMS equalizer bypass, AWGN/ISI sliders, and 200-packet PLR monitor
+    description: Interactive real-time GNU Radio QT GUI dashboard with live MMSE-regularized
+      MRC diversity toggle, Ts/2 LMS equalizer bypass, AWGN/ISI sliders, 200-packet
+      PLR monitor, and instantaneous Post-MRC SNR gauge
     gen_cmake: 'On'
     gen_linking: dynamic
     generate_options: qt_gui
@@ -24,15 +25,16 @@ options:
     run_options: prompt
     sizing_mode: fixed
     thread_safe_setters: ''
-    title: 'PRJ-MCOM MCOM-08: Live Wireless IEM Transceiver Dashboard (MRC + Ts/2 LMS)'
-    window_size: (1400,900)
+    title: 'PRJ-MCOM MCOM-08: Live Wireless IEM Transceiver Dashboard (MRC + Ts/2
+      LMS)'
+    window_size: (2200, 1500)
   states:
     bus_sink: false
     bus_source: false
     bus_structure: null
     coordinate:
-    - 8
-    - 8
+    - 16
+    - 16
     rotation: 0
     state: enabled
 blocks:
@@ -46,8 +48,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 872
-    - 12.0
+    - 920
+    - 16
     rotation: 0
     state: enabled
 - name: audio_rate
@@ -60,8 +62,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 200
-    - 12.0
+    - 280
+    - 16
     rotation: 0
     state: enabled
 - name: enable_branch2
@@ -79,8 +81,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 1256
-    - 84.0
+    - 280
+    - 112
     rotation: 0
     state: enabled
 - name: enable_lms
@@ -98,8 +100,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 1464
-    - 84.0
+    - 544
+    - 112
     rotation: 0
     state: enabled
 - name: eq_taps
@@ -112,8 +114,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 1380
-    - 12.0
+    - 1352
+    - 16
     rotation: 0
     state: enabled
 - name: fDTs
@@ -126,8 +128,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 1256
-    - 12.0
+    - 1208
+    - 16
     rotation: 0
     state: enabled
 - name: isi_gain
@@ -149,8 +151,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 1180
-    - 12.0
+    - 1104
+    - 112
     rotation: 0
     state: enabled
 - name: lms_mu
@@ -163,8 +165,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 1280
-    - 12.0
+    - 1496
+    - 16
     rotation: 0
     state: enabled
 - name: noise_amp
@@ -186,8 +188,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 1480
-    - 12.0
+    - 824
+    - 112
     rotation: 0
     state: enabled
 - name: ntaps
@@ -200,8 +202,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 976
-    - 12.0
+    - 1064
+    - 16
     rotation: 0
     state: enabled
 - name: qpsk_const
@@ -222,8 +224,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 1064
-    - 12.0
+    - 1648
+    - 16
     rotation: 0
     state: enabled
 - name: samp_rate
@@ -236,8 +238,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 760
-    - 12.0
+    - 744
+    - 16
     rotation: 0
     state: enabled
 - name: sps
@@ -250,8 +252,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 560
-    - 12.0
+    - 600
+    - 16
     rotation: 0
     state: enabled
 - name: sym_rate
@@ -264,8 +266,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 456
-    - 12.0
+    - 440
+    - 16
     rotation: 0
     state: enabled
 - name: analog_agc_xx_0
@@ -286,8 +288,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 200
-    - 540.0
+    - 248
+    - 1176
     rotation: 0
     state: enabled
 - name: analog_const_source_csi_1
@@ -305,8 +307,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 1376
-    - 300.0
+    - 232
+    - 864
     rotation: 180
     state: enabled
 - name: analog_const_source_csi_2
@@ -324,8 +326,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 1376
-    - 460.0
+    - 232
+    - 952
     rotation: 180
     state: enabled
 - name: analog_noise_source_x_1
@@ -345,8 +347,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 1088
-    - 228.0
+    - 512
+    - 608
     rotation: 180
     state: enabled
 - name: analog_noise_source_x_2
@@ -366,8 +368,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 1088
-    - 388.0
+    - 512
+    - 776
     rotation: 180
     state: enabled
 - name: blocks_add_xx_1
@@ -386,8 +388,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 840
-    - 200.0
+    - 816
+    - 560
     rotation: 180
     state: enabled
 - name: blocks_add_xx_2
@@ -406,8 +408,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 840
-    - 360.0
+    - 816
+    - 728
     rotation: 180
     state: enabled
 - name: blocks_delay_csi_1
@@ -428,8 +430,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 520
-    - 620.0
+    - 976
+    - 864
     rotation: 0
     state: enabled
 - name: blocks_delay_csi_2
@@ -450,8 +452,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 520
-    - 700.0
+    - 976
+    - 952
     rotation: 0
     state: enabled
 - name: blocks_keep_one_in_n_0
@@ -470,8 +472,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 860
-    - 468.0
+    - 856
+    - 1200
     rotation: 0
     state: enabled
 - name: blocks_packed_to_unpacked_xx_0
@@ -491,8 +493,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 528
-    - 124.0
+    - 752
+    - 344
     rotation: 0
     state: enabled
 - name: blocks_selector_lms
@@ -516,8 +518,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 1040
-    - 540.0
+    - 1448
+    - 1200
     rotation: 0
     state: enabled
 - name: blocks_throttle2_0
@@ -539,8 +541,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 176
-    - 184.0
+    - 280
+    - 344
     rotation: 0
     state: enabled
 - name: blocks_unpacked_to_packed_xx_0
@@ -560,8 +562,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 752
-    - 740.0
+    - 984
+    - 1472
     rotation: 180
     state: enabled
 - name: blocks_wavfile_source_0
@@ -580,8 +582,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 48
-    - 124.0
+    - 16
+    - 344
     rotation: 0
     state: enabled
 - name: channels_fading_model_1
@@ -602,8 +604,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 1088
-    - 148.0
+    - 512
+    - 528
     rotation: 180
     state: enabled
 - name: channels_fading_model_1_csi
@@ -624,8 +626,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 1088
-    - 292.0
+    - 512
+    - 864
     rotation: 180
     state: enabled
 - name: channels_fading_model_2
@@ -646,8 +648,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 1088
-    - 308.0
+    - 512
+    - 696
     rotation: 180
     state: enabled
 - name: channels_fading_model_2_csi
@@ -668,8 +670,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 1088
-    - 452.0
+    - 512
+    - 952
     rotation: 180
     state: enabled
 - name: digital_chunks_to_symbols_xx_0
@@ -690,8 +692,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 1040
-    - 140.0
+    - 1456
+    - 344
     rotation: 0
     state: enabled
 - name: digital_constellation_decoder_cb_0
@@ -708,8 +710,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 1200
-    - 752.0
+    - 248
+    - 1472
     rotation: 180
     state: enabled
 - name: digital_costas_loop_cc_0
@@ -729,7 +731,7 @@ blocks:
     bus_structure: null
     coordinate:
     - 1176
-    - 544.0
+    - 1272
     rotation: 0
     state: enabled
 - name: digital_diff_decoder_bb_0
@@ -747,8 +749,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 976
-    - 740.0
+    - 736
+    - 1472
     rotation: 180
     state: enabled
 - name: digital_diff_encoder_bb_0
@@ -766,8 +768,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 776
-    - 124.0
+    - 1008
+    - 344
     rotation: 0
     state: enabled
 - name: digital_linear_equalizer_0
@@ -789,8 +791,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 860
-    - 540.0
+    - 856
+    - 1280
     rotation: 0
     state: enabled
 - name: digital_map_bb_rx
@@ -807,8 +809,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 1260
-    - 560.0
+    - 528
+    - 1472
     rotation: 0
     state: enabled
 - name: digital_map_bb_tx
@@ -825,8 +827,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 540
-    - 212.0
+    - 1256
+    - 344
     rotation: 0
     state: enabled
 - name: digital_symbol_sync_xx_0
@@ -854,8 +856,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 648
-    - 516.0
+    - 472
+    - 1144
     rotation: 0
     state: enabled
 - name: epy_block_depacketizer
@@ -865,8 +867,8 @@ blocks:
       from gnuradio import gr\n\nPREAMBLE = bytes([0xAC, 0x62, 0xAC, 0x62])\n\nclass\
       \ blk(gr.basic_block):\n    def __init__(self, frame_samples=48):\n        gr.basic_block.__init__(self,\
       \ name='pcm_depacketizer', in_sig=[np.uint8], out_sig=[np.float32, np.float32])\n\
-      \        self.frame_samples = frame_samples\n        self.last_seq = -1\n   \
-      \     self.total_lost = 0\n        self.total_received = 0\n        self.win\
+      \        self.frame_samples = frame_samples\n        self.last_seq = -1\n  \
+      \      self.total_lost = 0\n        self.total_received = 0\n        self.win\
       \ = deque(maxlen=200)\n        self.current_plr = 0.0\n        self.set_output_multiple(48)\n\
       \    def forecast(self, noutput_items, ninputs):\n        n_pkts = (noutput_items\
       \ + 47) // 48\n        return [n_pkts * 104]\n    def _find_preamble_bit(self,\
@@ -879,17 +881,17 @@ blocks:
       \ input_items, output_items):\n        in0 = input_items[0]\n        out0 =\
       \ output_items[0]\n        out1 = output_items[1]\n        n_in = len(in0)\n\
       \        n_out = min(len(out0), len(out1))\n        if n_in < 104 or n_out <\
-      \ 48:\n            return 0\n        search_bytes = min(n_in, 512)\n        bit_pos\
-      \ = self._find_preamble_bit(in0[:search_bytes])\n        if bit_pos == -1:\n\
-      \            step = min(104, max(1, search_bytes - 4))\n            self.consume(0,\
-      \ step)\n            self.win.append(1)\n            self.total_lost += 1\n\
-      \            plr = self._plr_pct()\n            out0[:48] = 0.0\n          \
-      \  out1[:48] = plr\n            return 48\n        if bit_pos >= 8:\n       \
-      \     self.consume(0, bit_pos // 8)\n            return 0\n        extra = 0\
-      \ if bit_pos == 0 else 1\n        n_pkts = min((n_in - extra) // 104, n_out //\
-      \ 48)\n        if n_pkts == 0:\n            return 0\n        if bit_pos ==\
-      \ 0:\n            aligned = in0[:n_pkts * 104].tobytes()\n        else:\n  \
-      \          raw_bits = np.unpackbits(in0[:n_pkts * 104 + 1])[bit_pos : bit_pos\
+      \ 48:\n            return 0\n        search_bytes = min(n_in, 512)\n       \
+      \ bit_pos = self._find_preamble_bit(in0[:search_bytes])\n        if bit_pos\
+      \ == -1:\n            step = min(104, max(1, search_bytes - 4))\n          \
+      \  self.consume(0, step)\n            self.win.append(1)\n            self.total_lost\
+      \ += 1\n            plr = self._plr_pct()\n            out0[:48] = 0.0\n   \
+      \         out1[:48] = plr\n            return 48\n        if bit_pos >= 8:\n\
+      \            self.consume(0, bit_pos // 8)\n            return 0\n        extra\
+      \ = 0 if bit_pos == 0 else 1\n        n_pkts = min((n_in - extra) // 104, n_out\
+      \ // 48)\n        if n_pkts == 0:\n            return 0\n        if bit_pos\
+      \ == 0:\n            aligned = in0[:n_pkts * 104].tobytes()\n        else:\n\
+      \            raw_bits = np.unpackbits(in0[:n_pkts * 104 + 1])[bit_pos : bit_pos\
       \ + n_pkts * 104 * 8]\n            aligned = np.packbits(raw_bits).tobytes()\n\
       \        valid = 0\n        for i in range(n_pkts):\n            off = i * 104\n\
       \            if aligned[off:off+4] != PREAMBLE:\n                break\n   \
@@ -900,11 +902,11 @@ blocks:
       \              exp = (self.last_seq + 1) & 0xFFFF\n                gap = (seq_num\
       \ - exp) & 0xFFFF\n                if 0 < gap < 1000:\n                    self.total_lost\
       \ += gap\n                    for _ in range(min(gap, 200)):\n             \
-      \           self.win.append(1)\n            self.win.append(0)\n          \
-      \  self.last_seq = seq_num\n            self.total_received += 1\n        if\
+      \           self.win.append(1)\n            self.win.append(0)\n           \
+      \ self.last_seq = seq_num\n            self.total_received += 1\n        if\
       \ valid > 0:\n            plr = self._plr_pct()\n            out1[:valid * 48]\
-      \ = plr\n            self.consume(0, valid * 104)\n            return valid *\
-      \ 48\n        self.consume(0, 1)\n        return 0\n"
+      \ = plr\n            self.consume(0, valid * 104)\n            return valid\
+      \ * 48\n        self.consume(0, 1)\n        return 0\n"
     affinity: ''
     alias: ''
     comment: Dual-output PCM depacketizer (audio + 200-pkt sliding-window PLR %)
@@ -918,38 +920,46 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 536
-    - 752.0
+    - 1240
+    - 1472
     rotation: 180
     state: enabled
 - name: epy_block_mrc
   id: epy_block
   parameters:
     _source_code: "import numpy as np\nfrom gnuradio import gr\n\n\nclass blk(gr.sync_block):\n\
-      \    def __init__(self, normalize=True, eps=1e-12, enable_branch2=True):\n \
-      \       gr.sync_block.__init__(\n            self,\n            name='MRC Combiner\
-      \ (2-Branch)',\n            in_sig=[np.complex64, np.complex64, np.complex64,\
-      \ np.complex64],\n            out_sig=[np.complex64],\n        )\n        self.normalize\
-      \ = bool(normalize)\n        self.eps = float(eps)\n        self.enable_branch2\
-      \ = bool(enable_branch2)\n\n    def work(self, input_items, output_items):\n\
-      \        r1, r2, h1, h2 = input_items[0], input_items[1], input_items[2], input_items[3]\n\
-      \        out = output_items[0]\n        if len(out) == 0:\n            return\
-      \ 0\n        if self.enable_branch2:\n            combined = np.conj(h1) * r1\
-      \ + np.conj(h2) * r2\n            if self.normalize:\n                power_sum\
-      \ = (h1.real * h1.real + h1.imag * h1.imag) + (h2.real * h2.real + h2.imag *\
-      \ h2.imag) + self.eps\n                combined = combined / power_sum\n   \
-      \     else:\n            combined = np.conj(h1) * r1\n            if self.normalize:\n\
-      \                power_sum = (h1.real * h1.real + h1.imag * h1.imag) + self.eps\n\
-      \                combined = combined / power_sum\n        out[:] = combined.astype(np.complex64)\n\
-      \        return len(out)\n"
+      \    def __init__(self, normalize=True, eps=0.05, enable_branch2=True, noise_amp=0.08,\
+      \ clip_mag=3.0):\n        gr.sync_block.__init__(\n            self,\n     \
+      \       name='MRC Combiner (2-Branch MMSE)',\n            in_sig=[np.complex64,\
+      \ np.complex64, np.complex64, np.complex64],\n            out_sig=[np.complex64,\
+      \ np.float32],\n        )\n        self.normalize = bool(normalize)\n      \
+      \  self.eps = float(eps)\n        self.enable_branch2 = bool(enable_branch2)\n\
+      \        self.noise_amp = float(noise_amp)\n        self.clip_mag = float(clip_mag)\n\
+      \n    def work(self, input_items, output_items):\n        r1, r2, h1, h2 = input_items[0],\
+      \ input_items[1], input_items[2], input_items[3]\n        out = output_items[0]\n\
+      \        snr_out = output_items[1]\n        if len(out) == 0:\n            return\
+      \ 0\n        p1 = h1.real * h1.real + h1.imag * h1.imag\n        if self.enable_branch2:\n\
+      \            p2 = h2.real * h2.real + h2.imag * h2.imag\n            g_eff =\
+      \ p1 + p2\n            combined = np.conj(h1) * r1 + np.conj(h2) * r2\n    \
+      \    else:\n            g_eff = p1\n            combined = np.conj(h1) * r1\n\
+      \        noise_var_rx = max(0.25 * self.noise_amp * self.noise_amp, 1e-6)\n\
+      \        if self.normalize:\n            reg = max(self.eps, noise_var_rx)\n\
+      \            combined = combined / (g_eff + reg)\n        if self.clip_mag >\
+      \ 0.0:\n            mag = np.abs(combined)\n            mask = mag > self.clip_mag\n\
+      \            if np.any(mask):\n                combined[mask] *= (self.clip_mag\
+      \ / mag[mask])\n        out[:] = combined.astype(np.complex64)\n        snr_db\
+      \ = 10.0 * np.log10(np.maximum(g_eff / noise_var_rx, 1e-3))\n        snr_out[:]\
+      \ = snr_db.astype(np.float32)\n        return len(out)\n"
     affinity: ''
     alias: ''
-    comment: Genie-Aided 2-Branch MRC Combiner
+    comment: MMSE-regularized 2-branch MRC + Post-MRC SNR (dB)
     enable_branch2: enable_branch2
-    eps: 1e-12
+    eps: '0.05'
     maxoutbuf: '0'
     minoutbuf: '0'
     normalize: 'True'
+    noise_amp: noise_amp
+    clip_mag: '3.0'
   states:
     _io_cache: ('MRC Combiner (2-Branch)', 'blk', [('normalize', 'True'), ('eps',
       '1e-12'), ('enable_branch2', 'True')], [('0', 'complex', 1), ('1', 'complex',
@@ -959,8 +969,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 440
-    - 296.0
+    - 1288
+    - 696
     rotation: 180
     state: enabled
 - name: epy_block_packetizer
@@ -995,8 +1005,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 296
-    - 136.0
+    - 504
+    - 344
     rotation: 0
     state: enabled
 - name: import_np
@@ -1010,8 +1020,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 1080
-    - 12.0
+    - 1912
+    - 16
     rotation: 0
     state: enabled
 - name: fir_filter_multipath_isi
@@ -1032,8 +1042,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 240
-    - 380.0
+    - 232
+    - 616
     rotation: 0
     state: enabled
 - name: qtgui_const_sink_pre_eq
@@ -1126,8 +1136,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 1040
-    - 260.0
+    - 856
+    - 1096
     rotation: 0
     state: enabled
 - name: qtgui_const_sink_x_0
@@ -1220,8 +1230,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 1472
-    - 524.0
+    - 1712
+    - 1136
     rotation: 0
     state: enabled
 - name: qtgui_freq_sink_x_0
@@ -1303,8 +1313,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 184
-    - 380.0
+    - 1680
+    - 560
     rotation: 180
     state: enabled
 - name: qtgui_number_sink_plr
@@ -1336,7 +1346,7 @@ blocks:
     factor8: '1'
     factor9: '1'
     graph_type: qtgui.NUM_GRAPH_HORIZ
-    gui_hint: 0, 2, 1, 2
+    gui_hint: 0,2,1,1
     label1: PLR
     label10: ''
     label2: ''
@@ -1349,7 +1359,7 @@ blocks:
     label9: ''
     max: '100'
     min: '0'
-    name: '"Live Packet Loss Rate (200-pkt window)"'
+    name: '"Live Packet Loss Rate (200-pkt)"'
     nconnections: '1'
     type: float
     unit1: '%'
@@ -1368,8 +1378,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 248
-    - 712.0
+    - 1544
+    - 1544
     rotation: 180
     state: enabled
 - name: qtgui_time_sink_x_0
@@ -1467,8 +1477,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 248
-    - 892.0
+    - 1544
+    - 1432
     rotation: 180
     state: enabled
 - name: root_raised_cosine_filter_0
@@ -1492,8 +1502,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 1280
-    - 124.0
+    - 1728
+    - 344
     rotation: 0
     state: enabled
 - name: root_raised_cosine_filter_rx1
@@ -1517,8 +1527,8 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 520
-    - 340.0
+    - 976
+    - 544
     rotation: 0
     state: enabled
 - name: root_raised_cosine_filter_rx2
@@ -1542,8 +1552,268 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate:
-    - 520
-    - 480.0
+    - 976
+    - 712
+    rotation: 0
+    state: enabled
+- name: blocks_keep_one_in_n_snr
+  id: blocks_keep_one_in_n
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Decimate SNR stream for GUI gauge
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    n: '1024'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1680
+    - 792
+    rotation: 0
+    state: enabled
+- name: qtgui_number_sink_snr
+  id: qtgui_number_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    autoscale: 'False'
+    avg: '0'
+    color1: ("red", "blue")
+    color10: ("black", "black")
+    color2: ("black", "black")
+    color3: ("black", "black")
+    color4: ("black", "black")
+    color5: ("black", "black")
+    color6: ("black", "black")
+    color7: ("black", "black")
+    color8: ("black", "black")
+    color9: ("black", "black")
+    comment: Post-MRC instantaneous Es/N0 (dB)
+    factor1: '1'
+    factor10: '1'
+    factor2: '1'
+    factor3: '1'
+    factor4: '1'
+    factor5: '1'
+    factor6: '1'
+    factor7: '1'
+    factor8: '1'
+    factor9: '1'
+    graph_type: qtgui.NUM_GRAPH_HORIZ
+    gui_hint: 0,3,1,1
+    label1: Rx SNR
+    label10: ''
+    label2: ''
+    label3: ''
+    label4: ''
+    label5: ''
+    label6: ''
+    label7: ''
+    label8: ''
+    label9: ''
+    max: '40'
+    min: '-10'
+    name: '"Instantaneous Post-MRC SNR"'
+    nconnections: '1'
+    type: float
+    unit1: dB
+    unit10: ''
+    unit2: ''
+    unit3: ''
+    unit4: ''
+    unit5: ''
+    unit6: ''
+    unit7: ''
+    unit8: ''
+    unit9: ''
+    update_time: '0.10'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1912
+    - 792
+    rotation: 180
+    state: enabled
+- name: snippet_costas_bounds
+  id: snippet
+  parameters:
+    alias: ''
+    code: 'self.digital_costas_loop_cc_0.set_max_freq(0.05)
+
+      self.digital_costas_loop_cc_0.set_min_freq(-0.05)
+
+      '
+    comment: Prevent Costas frequency rail during extreme noise/fade
+    priority: '0'
+    section: main_after_init
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1400
+    - 112
+    rotation: 0
+    state: enabled
+- name: virtual_sink_tx_rf
+  id: virtual_sink
+  parameters:
+    alias: ''
+    comment: ''
+    stream_id: tx_rf
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1984
+    - 344
+    rotation: 0
+    state: enabled
+- name: virtual_source_tx_rf
+  id: virtual_source
+  parameters:
+    alias: ''
+    comment: ''
+    stream_id: tx_rf
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 16
+    - 616
+    rotation: 0
+    state: enabled
+- name: virtual_sink_mrc_out
+  id: virtual_sink
+  parameters:
+    alias: ''
+    comment: ''
+    stream_id: mrc_out
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1680
+    - 696
+    rotation: 0
+    state: enabled
+- name: virtual_source_mrc_out
+  id: virtual_source
+  parameters:
+    alias: ''
+    comment: ''
+    stream_id: mrc_out
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 16
+    - 1176
+    rotation: 0
+    state: enabled
+- name: virtual_sink_rx_syms
+  id: virtual_sink
+  parameters:
+    alias: ''
+    comment: ''
+    stream_id: rx_syms
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1712
+    - 1248
+    rotation: 0
+    state: enabled
+- name: virtual_source_rx_syms
+  id: virtual_source
+  parameters:
+    alias: ''
+    comment: ''
+    stream_id: rx_syms
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 16
+    - 1472
+    rotation: 0
+    state: enabled
+- name: note_stage_1
+  id: note
+  parameters:
+    alias: ''
+    comment: ''
+    note: 'STAGE 1: TRANSMITTER (48 kHz PCM -> Throttle -> Packetizer -> Diff/Gray
+      QPSK -> Tx RRC)'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 16
+    - 272
+    rotation: 0
+    state: enabled
+- name: note_stage_2
+  id: note
+  parameters:
+    alias: ''
+    comment: ''
+    note: 'STAGE 2: 2-RAY MULTIPATH ISI + 2-BRANCH RAYLEIGH + TWIN SHADOW CSI -> DUAL
+      Rx RRC -> MMSE MRC + SNR'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 16
+    - 480
+    rotation: 0
+    state: enabled
+- name: note_stage_3
+  id: note
+  parameters:
+    alias: ''
+    comment: ''
+    note: 'STAGE 3: AGC -> SYMBOL SYNC (osps=2) -> [15-TAP Ts/2 LMS -> COSTAS | BYPASS]
+      -> SELECTOR'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 16
+    - 1072
+    rotation: 0
+    state: enabled
+- name: note_stage_4
+  id: note
+  parameters:
+    alias: ''
+    comment: ''
+    note: 'STAGE 4: QPSK DEMOD -> GRAY/DIFF DECODER -> PCM DEPACKETIZER -> AUDIO SCOPE
+      & PLR GAUGE'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 16
+    - 1384
     rotation: 0
     state: enabled
 connections:
@@ -1577,11 +1847,15 @@ connections:
   - '0'
 - - root_raised_cosine_filter_0
   - '0'
-  - qtgui_freq_sink_x_0
+  - virtual_sink_tx_rf
   - '0'
-- - root_raised_cosine_filter_0
+- - virtual_source_tx_rf
   - '0'
   - fir_filter_multipath_isi
+  - '0'
+- - virtual_source_tx_rf
+  - '0'
+  - qtgui_freq_sink_x_0
   - '0'
 - - fir_filter_multipath_isi
   - '0'
@@ -1607,6 +1881,14 @@ connections:
   - '0'
   - blocks_add_xx_2
   - '1'
+- - blocks_add_xx_1
+  - '0'
+  - root_raised_cosine_filter_rx1
+  - '0'
+- - blocks_add_xx_2
+  - '0'
+  - root_raised_cosine_filter_rx2
+  - '0'
 - - analog_const_source_csi_1
   - '0'
   - channels_fading_model_1_csi
@@ -1622,14 +1904,6 @@ connections:
 - - channels_fading_model_2_csi
   - '0'
   - blocks_delay_csi_2
-  - '0'
-- - blocks_add_xx_1
-  - '0'
-  - root_raised_cosine_filter_rx1
-  - '0'
-- - blocks_add_xx_2
-  - '0'
-  - root_raised_cosine_filter_rx2
   - '0'
 - - root_raised_cosine_filter_rx1
   - '0'
@@ -1649,12 +1923,24 @@ connections:
   - '3'
 - - epy_block_mrc
   - '0'
-  - analog_agc_xx_0
+  - virtual_sink_mrc_out
   - '0'
 - - epy_block_mrc
   - '0'
   - qtgui_freq_sink_x_0
   - '1'
+- - epy_block_mrc
+  - '1'
+  - blocks_keep_one_in_n_snr
+  - '0'
+- - blocks_keep_one_in_n_snr
+  - '0'
+  - qtgui_number_sink_snr
+  - '0'
+- - virtual_source_mrc_out
+  - '0'
+  - analog_agc_xx_0
+  - '0'
 - - analog_agc_xx_0
   - '0'
   - digital_symbol_sync_xx_0
@@ -1671,23 +1957,27 @@ connections:
   - '0'
   - digital_linear_equalizer_0
   - '0'
+- - digital_linear_equalizer_0
+  - '0'
+  - digital_costas_loop_cc_0
+  - '0'
 - - blocks_keep_one_in_n_0
   - '0'
   - blocks_selector_lms
   - '0'
-- - digital_linear_equalizer_0
+- - digital_costas_loop_cc_0
   - '0'
   - blocks_selector_lms
   - '1'
 - - blocks_selector_lms
   - '0'
-  - digital_costas_loop_cc_0
-  - '0'
-- - digital_costas_loop_cc_0
-  - '0'
   - qtgui_const_sink_x_0
   - '0'
-- - digital_costas_loop_cc_0
+- - blocks_selector_lms
+  - '0'
+  - virtual_sink_rx_syms
+  - '0'
+- - virtual_source_rx_syms
   - '0'
   - digital_constellation_decoder_cb_0
   - '0'

@@ -4,8 +4,11 @@ options:
     catch_exceptions: 'True'
     category: '[GRC Hier Blocks]'
     cmake_opt: ''
-    comment: 'PRJ-MCOM MCOM-07 (GATE-5): Multipath ISI + 2-Branch Rayleigh MRC + T/2
-      LMS Linear Equalizer'
+    comment: 'PRJ-MCOM MCOM-07 (GATE-5):
+
+      Multipath ISI + 2-Branch Rayleigh
+
+      MRC + T/2 LMS Linear Equalizer'
     copyright: ''
     description: End-to-end QPSK IEM transceiver with 2-ray multipath delay spread
       (tau=1.5 Ts), 2-branch Rayleigh fading, Dual Rx RRC -> MRC, and 15-tap T/2 LMS
@@ -26,16 +29,15 @@ options:
     sizing_mode: fixed
     thread_safe_setters: ''
     title: 'PRJ-MCOM GATE-5: Complete Wireless IEM Transceiver (MRC + LMS EQ)'
-    window_size: (1400,1000)
+    window_size: (1920, 1080)
   states:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 8
-    - 8
+    coordinate: [16, 16]
     rotation: 0
     state: enabled
+
 blocks:
 - name: alpha
   id: variable
@@ -46,9 +48,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 872
-    - 12.0
+    coordinate: [1056, 16]
     rotation: 0
     state: enabled
 - name: audio_rate
@@ -60,52 +60,91 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 200
-    - 12.0
+    coordinate: [608, 16]
     rotation: 0
     state: enabled
 - name: enable_branch2
   id: variable
   parameters:
-    comment: 'True: 2-branch MRC, False: 1-branch Rayleigh baseline'
+    comment: 'True: 2-branch MRC
+
+      False: 1-branch Rayleigh'
     value: 'True'
   states:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 1256
-    - 84.0
+    coordinate: [1056, 104]
+    rotation: 0
+    state: enabled
+- name: eq_taps
+  id: variable
+  parameters:
+    comment: 'T/2 LMS equalizer
+
+      tap count'
+    value: '15'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1248, 104]
     rotation: 0
     state: enabled
 - name: fDTs
   id: variable
   parameters:
-    comment: Normalized Doppler fD*Ts_samp (sweep 1e-4..1e-2; walking 1.5 m/s @ 2.4GHz
-      is 7.21e-6 @ 1.664 MSps)
+    comment: 'Normalized Doppler fD*Ts_samp
+
+      (sweep 1e-4..1e-2; walk 1.5 m/s -> 7.21e-6)'
     value: '0.001'
   states:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 1256
-    - 12.0
+    coordinate: [576, 104]
+    rotation: 0
+    state: enabled
+- name: isi_gain
+  id: variable
+  parameters:
+    comment: 'Echo gain at tau=1.5*Ts
+
+      (0.5=ISI, 0.0=flat)'
+    value: '0.5'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [384, 104]
+    rotation: 0
+    state: enabled
+- name: lms_mu
+  id: variable
+  parameters:
+    comment: 'LMS step size
+
+      (0 < mu < 2/(N*P_x))'
+    value: '0.005'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1408, 104]
     rotation: 0
     state: enabled
 - name: noise_amp
   id: variable
   parameters:
-    comment: AWGN noise voltage per branch
+    comment: 'AWGN noise voltage
+
+      per branch'
     value: '0.08'
   states:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 1360
-    - 12.0
+    coordinate: [880, 104]
     rotation: 0
     state: enabled
 - name: ntaps
@@ -117,9 +156,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 976
-    - 12.0
+    coordinate: [1168, 16]
     rotation: 0
     state: enabled
 - name: qpsk_const
@@ -139,9 +176,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 1064
-    - 12.0
+    coordinate: [1264, 16]
     rotation: 0
     state: enabled
 - name: samp_rate
@@ -153,9 +188,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 760
-    - 12.0
+    coordinate: [936, 16]
     rotation: 0
     state: enabled
 - name: sps
@@ -167,9 +200,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 560
-    - 12.0
+    coordinate: [840, 16]
     rotation: 0
     state: enabled
 - name: sym_rate
@@ -181,9 +212,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 456
-    - 12.0
+    coordinate: [728, 16]
     rotation: 0
     state: enabled
 - name: analog_agc_xx_0
@@ -203,9 +232,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 200
-    - 540.0
+    coordinate: [200, 1640]
     rotation: 0
     state: enabled
 - name: analog_const_source_csi_1
@@ -222,10 +249,8 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 1376
-    - 300.0
-    rotation: 180
+    coordinate: [288, 1176]
+    rotation: 0
     state: enabled
 - name: analog_const_source_csi_2
   id: analog_const_source_x
@@ -241,10 +266,8 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 1376
-    - 460.0
-    rotation: 180
+    coordinate: [288, 1344]
+    rotation: 0
     state: enabled
 - name: analog_noise_source_x_1
   id: analog_noise_source_x
@@ -262,10 +285,8 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 1088
-    - 228.0
-    rotation: 180
+    coordinate: [568, 752]
+    rotation: 0
     state: enabled
 - name: analog_noise_source_x_2
   id: analog_noise_source_x
@@ -283,10 +304,8 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 1088
-    - 388.0
-    rotation: 180
+    coordinate: [568, 1040]
+    rotation: 0
     state: enabled
 - name: blocks_add_xx_1
   id: blocks_add_xx
@@ -303,10 +322,8 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 840
-    - 200.0
-    rotation: 180
+    coordinate: [896, 648]
+    rotation: 0
     state: enabled
 - name: blocks_add_xx_2
   id: blocks_add_xx
@@ -323,10 +340,52 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 840
-    - 360.0
-    rotation: 180
+    coordinate: [896, 936]
+    rotation: 0
+    state: enabled
+- name: blocks_delay_csi_1
+  id: blocks_delay
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: 'Align Branch 1 CSI with
+
+      Rx RRC delay (ntaps-1)//2'
+    delay: (ntaps - 1) // 2
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_ports: '1'
+    showports: 'False'
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1088, 1176]
+    rotation: 0
+    state: enabled
+- name: blocks_delay_csi_2
+  id: blocks_delay
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: 'Align Branch 2 CSI with
+
+      Rx RRC delay (ntaps-1)//2'
+    delay: (ntaps - 1) // 2
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_ports: '1'
+    showports: 'False'
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1088, 1344]
+    rotation: 0
     state: enabled
 - name: blocks_packed_to_unpacked_xx_0
   id: blocks_packed_to_unpacked_xx
@@ -344,9 +403,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 528
-    - 124.0
+    coordinate: [448, 336]
     rotation: 0
     state: enabled
 - name: blocks_unpacked_to_packed_xx_0
@@ -365,10 +422,8 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 752
-    - 740.0
-    rotation: 180
+    coordinate: [912, 2048]
+    rotation: 0
     state: enabled
 - name: blocks_wavfile_sink_0
   id: blocks_wavfile_sink
@@ -389,10 +444,8 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 248
-    - 712.0
-    rotation: 180
+    coordinate: [1416, 2008]
+    rotation: 0
     state: enabled
 - name: blocks_wavfile_source_0
   id: blocks_wavfile_source
@@ -409,9 +462,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 48
-    - 124.0
+    coordinate: [16, 336]
     rotation: 0
     state: enabled
 - name: channels_fading_model_1
@@ -431,10 +482,8 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 1088
-    - 148.0
-    rotation: 180
+    coordinate: [568, 592]
+    rotation: 0
     state: enabled
 - name: channels_fading_model_1_csi
   id: channels_fading_model
@@ -453,10 +502,8 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 1088
-    - 292.0
-    rotation: 180
+    coordinate: [568, 1160]
+    rotation: 0
     state: enabled
 - name: channels_fading_model_2
   id: channels_fading_model
@@ -475,10 +522,8 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 1088
-    - 308.0
-    rotation: 180
+    coordinate: [568, 880]
+    rotation: 0
     state: enabled
 - name: channels_fading_model_2_csi
   id: channels_fading_model
@@ -497,10 +542,8 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 1088
-    - 452.0
-    rotation: 180
+    coordinate: [568, 1328]
+    rotation: 0
     state: enabled
 - name: digital_chunks_to_symbols_xx_0
   id: digital_chunks_to_symbols_xx
@@ -519,9 +562,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 1040
-    - 140.0
+    coordinate: [1144, 336]
     rotation: 0
     state: enabled
 - name: digital_constellation_decoder_cb_0
@@ -537,10 +578,8 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 1200
-    - 752.0
-    rotation: 180
+    coordinate: [200, 2056]
+    rotation: 0
     state: enabled
 - name: digital_costas_loop_cc_0
   id: digital_costas_loop_cc
@@ -557,9 +596,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 1176
-    - 544.0
+    coordinate: [1024, 1632]
     rotation: 0
     state: enabled
 - name: digital_diff_decoder_bb_0
@@ -576,10 +613,8 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 976
-    - 740.0
-    rotation: 180
+    coordinate: [688, 2048]
+    rotation: 0
     state: enabled
 - name: digital_diff_encoder_bb_0
   id: digital_diff_encoder_bb
@@ -595,9 +630,66 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 776
-    - 124.0
+    coordinate: [712, 336]
+    rotation: 0
+    state: enabled
+- name: digital_linear_equalizer_0
+  id: digital_linear_equalizer
+  parameters:
+    adapt_after_training: 'True'
+    affinity: ''
+    alg: digital.adaptive_algorithm_lms(qpsk_const, lms_mu).base()
+    alias: ''
+    comment: '15-tap T/2 Fractionally-Spaced
+
+      LMS Equalizer (sps=2, mu=0.005)'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_taps: eq_taps
+    sps: '2'
+    training_sequence: '[]'
+    training_start_tag: corr_est
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [728, 1632]
+    rotation: 0
+    state: enabled
+- name: digital_map_bb_rx
+  id: digital_map_bb
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: 'Gray -> Cyclic [0,1,3,2]
+
+      (before diff_decoder_bb)'
+    map: '[0, 1, 3, 2]'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [480, 2056]
+    rotation: 0
+    state: enabled
+- name: digital_map_bb_tx
+  id: digital_map_bb
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: 'Cyclic -> Gray [0,1,3,2]
+
+      (90-deg Costas invariance)'
+    map: '[0, 1, 3, 2]'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [936, 344]
     rotation: 0
     state: enabled
 - name: digital_symbol_sync_xx_0
@@ -624,9 +716,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 648
-    - 516.0
+    coordinate: [392, 1616]
     rotation: 0
     state: enabled
 - name: epy_block_depacketizer
@@ -677,10 +767,8 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 536
-    - 752.0
-    rotation: 180
+    coordinate: [1176, 2056]
+    rotation: 0
     state: enabled
 - name: epy_block_mrc
   id: epy_block
@@ -718,10 +806,8 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 440
-    - 296.0
-    rotation: 180
+    coordinate: [1376, 896]
+    rotation: 0
     state: enabled
 - name: epy_block_packetizer
   id: epy_block
@@ -754,9 +840,188 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 296
-    - 136.0
+    coordinate: [240, 344]
+    rotation: 0
+    state: enabled
+- name: fir_filter_multipath_isi
+  id: fir_filter_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: '2-ray multipath: direct (1.0) +
+
+      echo (tau=1.5*Ts=6 samp, alpha=0.5*exp(j*pi/4))'
+    decim: '1'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_delay: '0'
+    taps: '[1.0+0j, 0+0j, 0+0j, 0+0j, 0+0j, 0+0j, isi_gain * np.exp(1j * np.pi / 4)]'
+    type: ccc
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [192, 744]
+    rotation: 0
+    state: enabled
+- name: import_np
+  id: import
+  parameters:
+    alias: ''
+    comment: ''
+    imports: import numpy as np
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [384, 16]
+    rotation: 0
+    state: enabled
+- name: note_stage_1
+  id: note
+  parameters:
+    alias: ''
+    comment: 48 kHz PCM -> 104 B/pkt framing -> Diff/Gray QPSK -> Tx RRC (sps=4)
+    note: '1. TX: Framing & QPSK'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [16, 232]
+    rotation: 0
+    state: enabled
+- name: note_stage_2
+  id: note
+  parameters:
+    alias: ''
+    comment: 2-Ray Multipath ISI -> 2-Branch Rayleigh + AWGN + Shadow CSI -> Dual
+      Rx RRC -> MRC
+    note: 2. Channel & Dual MRC
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [16, 512]
+    rotation: 0
+    state: enabled
+- name: note_stage_3
+  id: note
+  parameters:
+    alias: ''
+    comment: AGC -> Gardner Symbol Sync (osps=2) -> 15-Tap T/2 LMS Equalizer -> Costas
+      Loop
+    note: 3. Sync & T/2 LMS EQ
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [16, 1496]
+    rotation: 0
+    state: enabled
+- name: note_stage_4
+  id: note
+  parameters:
+    alias: ''
+    comment: QPSK Decoder -> Gray/Diff Decode -> Depacketizer -> 48 kHz WAV & Time
+      Scope
+    note: 4. RX Demod & Audio
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [16, 1944]
+    rotation: 0
+    state: enabled
+- name: qtgui_const_sink_pre_eq
+  id: qtgui_const_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha1: '1.0'
+    alpha10: '1.0'
+    alpha2: '1.0'
+    alpha3: '1.0'
+    alpha4: '1.0'
+    alpha5: '1.0'
+    alpha6: '1.0'
+    alpha7: '1.0'
+    alpha8: '1.0'
+    alpha9: '1.0'
+    autoscale: 'False'
+    axislabels: 'True'
+    color1: '"red"'
+    color10: '"dark blue"'
+    color2: '"red"'
+    color3: '"green"'
+    color4: '"black"'
+    color5: '"cyan"'
+    color6: '"magenta"'
+    color7: '"yellow"'
+    color8: '"dark red"'
+    color9: '"dark green"'
+    comment: ''
+    grid: 'True'
+    gui_hint: ''
+    label1: Pre-EQ (Multipath ISI)
+    label10: ''
+    label2: ''
+    label3: ''
+    label4: ''
+    label5: ''
+    label6: ''
+    label7: ''
+    label8: ''
+    label9: ''
+    legend: 'True'
+    marker1: '0'
+    marker10: '0'
+    marker2: '0'
+    marker3: '0'
+    marker4: '0'
+    marker5: '0'
+    marker6: '0'
+    marker7: '0'
+    marker8: '0'
+    marker9: '0'
+    name: '"Pre-EQ Distorted QPSK (Multipath ISI)"'
+    nconnections: '1'
+    size: '1024'
+    style1: '0'
+    style10: '0'
+    style2: '0'
+    style3: '0'
+    style4: '0'
+    style5: '0'
+    style6: '0'
+    style7: '0'
+    style8: '0'
+    style9: '0'
+    tr_chan: '0'
+    tr_level: '0.0'
+    tr_mode: qtgui.TRIG_MODE_FREE
+    tr_slope: qtgui.TRIG_SLOPE_POS
+    tr_tag: '""'
+    type: complex
+    update_time: '0.10'
+    width1: '1'
+    width10: '1'
+    width2: '1'
+    width3: '1'
+    width4: '1'
+    width5: '1'
+    width6: '1'
+    width7: '1'
+    width8: '1'
+    width9: '1'
+    xmax: '2'
+    xmin: '-2'
+    ymax: '2'
+    ymin: '-2'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [728, 1808]
     rotation: 0
     state: enabled
 - name: qtgui_const_sink_x_0
@@ -848,9 +1113,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 1472
-    - 524.0
+    coordinate: [1264, 1720]
     rotation: 0
     state: enabled
 - name: qtgui_freq_sink_x_0
@@ -931,10 +1194,8 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 184
-    - 380.0
-    rotation: 180
+    coordinate: [1680, 992]
+    rotation: 0
     state: enabled
 - name: qtgui_freq_sink_x_1
   id: qtgui_freq_sink_x
@@ -1014,9 +1275,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 1488
-    - 132.0
+    coordinate: [1728, 392]
     rotation: 0
     state: enabled
 - name: qtgui_time_sink_x_0
@@ -1113,10 +1372,8 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 248
-    - 892.0
-    rotation: 180
+    coordinate: [1416, 2184]
+    rotation: 0
     state: enabled
 - name: root_raised_cosine_filter_0
   id: root_raised_cosine_filter
@@ -1138,9 +1395,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 1280
-    - 124.0
+    coordinate: [1472, 312]
     rotation: 0
     state: enabled
 - name: root_raised_cosine_filter_rx1
@@ -1163,13 +1418,11 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 520
-    - 340.0
+    coordinate: [1088, 616]
     rotation: 0
     state: enabled
-- id: root_raised_cosine_filter
-  name: root_raised_cosine_filter_rx2
+- name: root_raised_cosine_filter_rx2
+  id: root_raised_cosine_filter
   parameters:
     affinity: ''
     alias: ''
@@ -1188,440 +1441,131 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 520
-    - 480.0
+    coordinate: [1088, 904]
     rotation: 0
     state: enabled
-- id: qtgui_const_sink_x
-  name: qtgui_const_sink_pre_eq
-  parameters:
-    affinity: ''
-    alias: ''
-    alpha1: '1.0'
-    alpha10: '1.0'
-    alpha2: '1.0'
-    alpha3: '1.0'
-    alpha4: '1.0'
-    alpha5: '1.0'
-    alpha6: '1.0'
-    alpha7: '1.0'
-    alpha8: '1.0'
-    alpha9: '1.0'
-    autoscale: 'False'
-    axislabels: 'True'
-    color1: '"red"'
-    color10: '"dark blue"'
-    color2: '"red"'
-    color3: '"green"'
-    color4: '"black"'
-    color5: '"cyan"'
-    color6: '"magenta"'
-    color7: '"yellow"'
-    color8: '"dark red"'
-    color9: '"dark green"'
-    comment: ''
-    grid: 'True'
-    gui_hint: ''
-    label1: Pre-EQ (Multipath ISI)
-    label10: ''
-    label2: ''
-    label3: ''
-    label4: ''
-    label5: ''
-    label6: ''
-    label7: ''
-    label8: ''
-    label9: ''
-    legend: 'True'
-    marker1: '0'
-    marker10: '0'
-    marker2: '0'
-    marker3: '0'
-    marker4: '0'
-    marker5: '0'
-    marker6: '0'
-    marker7: '0'
-    marker8: '0'
-    marker9: '0'
-    name: '"Pre-EQ Distorted QPSK (Multipath ISI)"'
-    nconnections: '1'
-    size: '1024'
-    style1: '0'
-    style10: '0'
-    style2: '0'
-    style3: '0'
-    style4: '0'
-    style5: '0'
-    style6: '0'
-    style7: '0'
-    style8: '0'
-    style9: '0'
-    tr_chan: '0'
-    tr_level: '0.0'
-    tr_mode: qtgui.TRIG_MODE_FREE
-    tr_slope: qtgui.TRIG_SLOPE_POS
-    tr_tag: '""'
-    type: complex
-    update_time: '0.10'
-    width1: '1'
-    width10: '1'
-    width2: '1'
-    width3: '1'
-    width4: '1'
-    width5: '1'
-    width6: '1'
-    width7: '1'
-    width8: '1'
-    width9: '1'
-    xmax: '2'
-    xmin: '-2'
-    ymax: '2'
-    ymin: '-2'
-  states:
-    bus_sink: false
-    bus_source: false
-    bus_structure: null
-    coordinate:
-    - 1040
-    - 260.0
-    rotation: 0
-    state: enabled
-- name: import_np
-  id: import
+- name: virtual_sink_mrc_out
+  id: virtual_sink
   parameters:
     alias: ''
     comment: ''
-    imports: import numpy as np
+    stream_id: mrc_out
   states:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 1080
-    - 12.0
+    coordinate: [1680, 912]
     rotation: 0
     state: enabled
-- name: isi_gain
-  id: variable
+- name: virtual_sink_rx_syms
+  id: virtual_sink
   parameters:
-    comment: Secondary multipath echo gain at tau=1.5*Ts (0.5=ISI, 0.0=flat)
-    value: '0.5'
-  states:
-    bus_sink: false
-    bus_source: false
-    bus_structure: null
-    coordinate:
-    - 1180
-    - 12.0
-    rotation: 0
-    state: enabled
-- name: lms_mu
-  id: variable
-  parameters:
-    comment: LMS Equalizer step size (0 < mu < 2/(N*P_x))
-    value: '0.005'
-  states:
-    bus_sink: false
-    bus_source: false
-    bus_structure: null
-    coordinate:
-    - 1280
-    - 12.0
-    rotation: 0
-    state: enabled
-- name: eq_taps
-  id: variable
-  parameters:
-    comment: Number of T/2 fractionally-spaced LMS taps
-    value: '15'
-  states:
-    bus_sink: false
-    bus_source: false
-    bus_structure: null
-    coordinate:
-    - 1380
-    - 12.0
-    rotation: 0
-    state: enabled
-- name: fir_filter_multipath_isi
-  id: fir_filter_xxx
-  parameters:
-    affinity: ''
     alias: ''
-    comment: '2-ray multipath delay spread: direct path (0, 1.0) + echo (tau=1.5*Ts=6
-      samples, alpha=isi_gain*exp(j*pi/4))'
-    decim: '1'
-    maxoutbuf: '0'
-    minoutbuf: '0'
-    samp_delay: '0'
-    taps: '[1.0+0j, 0+0j, 0+0j, 0+0j, 0+0j, 0+0j, isi_gain * np.exp(1j * np.pi / 4)]'
-    type: ccc
+    comment: ''
+    stream_id: rx_syms
   states:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 240
-    - 380.0
+    coordinate: [1264, 1640]
     rotation: 0
     state: enabled
-- name: blocks_delay_csi_1
-  id: blocks_delay
+- name: virtual_sink_tx_rf
+  id: virtual_sink
   parameters:
-    affinity: ''
     alias: ''
-    comment: Align shadow CSI branch 1 with Rx RRC group delay (ntaps-1)//2
-    delay: (ntaps - 1) // 2
-    maxoutbuf: '0'
-    minoutbuf: '0'
-    num_ports: '1'
-    showports: 'False'
-    type: complex
-    vlen: '1'
+    comment: ''
+    stream_id: tx_rf
   states:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 520
-    - 620.0
+    coordinate: [1728, 320]
     rotation: 0
     state: enabled
-- name: blocks_delay_csi_2
-  id: blocks_delay
+- name: virtual_source_mrc_out
+  id: virtual_source
   parameters:
-    affinity: ''
     alias: ''
-    comment: Align shadow CSI branch 2 with Rx RRC group delay (ntaps-1)//2
-    delay: (ntaps - 1) // 2
-    maxoutbuf: '0'
-    minoutbuf: '0'
-    num_ports: '1'
-    showports: 'False'
-    type: complex
-    vlen: '1'
+    comment: ''
+    stream_id: mrc_out
   states:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 520
-    - 700.0
+    coordinate: [16, 1664]
     rotation: 0
     state: enabled
-- name: digital_map_bb_tx
-  id: digital_map_bb
+- name: virtual_source_rx_syms
+  id: virtual_source
   parameters:
-    affinity: ''
     alias: ''
-    comment: Cyclic [0,1,2,3] -> Gray [0,1,3,2] for 90-deg Costas phase invariance
-    map: '[0, 1, 3, 2]'
-    maxoutbuf: '0'
-    minoutbuf: '0'
+    comment: ''
+    stream_id: rx_syms
   states:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 540
-    - 212.0
+    coordinate: [16, 2056]
     rotation: 0
     state: enabled
-- name: digital_map_bb_rx
-  id: digital_map_bb
+- name: virtual_source_tx_rf
+  id: virtual_source
   parameters:
-    affinity: ''
     alias: ''
-    comment: Gray [0,1,3,2] -> Cyclic [0,1,2,3] before diff_decoder_bb(4)
-    map: '[0, 1, 3, 2]'
-    maxoutbuf: '0'
-    minoutbuf: '0'
+    comment: ''
+    stream_id: tx_rf
   states:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate:
-    - 1260
-    - 560.0
+    coordinate: [16, 760]
     rotation: 0
     state: enabled
-- name: digital_linear_equalizer_0
-  id: digital_linear_equalizer
-  parameters:
-    adapt_after_training: 'True'
-    affinity: ''
-    alias: ''
-    alg: digital.adaptive_algorithm_lms(qpsk_const, lms_mu).base()
-    comment: 15-tap T/2 Fractionally-Spaced LMS Linear Equalizer (sps=2)
-    maxoutbuf: '0'
-    minoutbuf: '0'
-    num_taps: eq_taps
-    sps: '2'
-    training_sequence: '[]'
-    training_start_tag: corr_est
-  states:
-    bus_sink: false
-    bus_source: false
-    bus_structure: null
-    coordinate:
-    - 1040
-    - 440.0
-    rotation: 0
-    state: enabled
+
 connections:
-- - blocks_wavfile_source_0
-  - '0'
-  - epy_block_packetizer
-  - '0'
-- - epy_block_packetizer
-  - '0'
-  - blocks_packed_to_unpacked_xx_0
-  - '0'
-- - blocks_packed_to_unpacked_xx_0
-  - '0'
-  - digital_diff_encoder_bb_0
-  - '0'
-- - digital_diff_encoder_bb_0
-  - '0'
-  - digital_map_bb_tx
-  - '0'
-- - digital_map_bb_tx
-  - '0'
-  - digital_chunks_to_symbols_xx_0
-  - '0'
-- - digital_chunks_to_symbols_xx_0
-  - '0'
-  - root_raised_cosine_filter_0
-  - '0'
-- - root_raised_cosine_filter_0
-  - '0'
-  - qtgui_freq_sink_x_1
-  - '0'
-- - root_raised_cosine_filter_0
-  - '0'
-  - fir_filter_multipath_isi
-  - '0'
-- - fir_filter_multipath_isi
-  - '0'
-  - channels_fading_model_1
-  - '0'
-- - fir_filter_multipath_isi
-  - '0'
-  - channels_fading_model_2
-  - '0'
-- - channels_fading_model_1
-  - '0'
-  - blocks_add_xx_1
-  - '0'
-- - analog_noise_source_x_1
-  - '0'
-  - blocks_add_xx_1
-  - '1'
-- - channels_fading_model_2
-  - '0'
-  - blocks_add_xx_2
-  - '0'
-- - analog_noise_source_x_2
-  - '0'
-  - blocks_add_xx_2
-  - '1'
-- - analog_const_source_csi_1
-  - '0'
-  - channels_fading_model_1_csi
-  - '0'
-- - channels_fading_model_1_csi
-  - '0'
-  - blocks_delay_csi_1
-  - '0'
-- - analog_const_source_csi_2
-  - '0'
-  - channels_fading_model_2_csi
-  - '0'
-- - channels_fading_model_2_csi
-  - '0'
-  - blocks_delay_csi_2
-  - '0'
-- - blocks_add_xx_1
-  - '0'
-  - root_raised_cosine_filter_rx1
-  - '0'
-- - blocks_add_xx_2
-  - '0'
-  - root_raised_cosine_filter_rx2
-  - '0'
-- - root_raised_cosine_filter_rx1
-  - '0'
-  - epy_block_mrc
-  - '0'
-- - root_raised_cosine_filter_rx2
-  - '0'
-  - epy_block_mrc
-  - '1'
-- - blocks_delay_csi_1
-  - '0'
-  - epy_block_mrc
-  - '2'
-- - blocks_delay_csi_2
-  - '0'
-  - epy_block_mrc
-  - '3'
-- - epy_block_mrc
-  - '0'
-  - analog_agc_xx_0
-  - '0'
-- - epy_block_mrc
-  - '0'
-  - qtgui_freq_sink_x_0
-  - '0'
-- - analog_agc_xx_0
-  - '0'
-  - digital_symbol_sync_xx_0
-  - '0'
-- - digital_symbol_sync_xx_0
-  - '0'
-  - qtgui_const_sink_pre_eq
-  - '0'
-- - digital_symbol_sync_xx_0
-  - '0'
-  - digital_linear_equalizer_0
-  - '0'
-- - digital_linear_equalizer_0
-  - '0'
-  - digital_costas_loop_cc_0
-  - '0'
-- - digital_costas_loop_cc_0
-  - '0'
-  - qtgui_const_sink_x_0
-  - '0'
-- - digital_costas_loop_cc_0
-  - '0'
-  - digital_constellation_decoder_cb_0
-  - '0'
-- - digital_constellation_decoder_cb_0
-  - '0'
-  - digital_map_bb_rx
-  - '0'
-- - digital_map_bb_rx
-  - '0'
-  - digital_diff_decoder_bb_0
-  - '0'
-- - digital_diff_decoder_bb_0
-  - '0'
-  - blocks_unpacked_to_packed_xx_0
-  - '0'
-- - blocks_unpacked_to_packed_xx_0
-  - '0'
-  - epy_block_depacketizer
-  - '0'
-- - epy_block_depacketizer
-  - '0'
-  - blocks_wavfile_sink_0
-  - '0'
-- - epy_block_depacketizer
-  - '0'
-  - qtgui_time_sink_x_0
-  - '0'
+- [analog_agc_xx_0, '0', digital_symbol_sync_xx_0, '0']
+- [analog_const_source_csi_1, '0', channels_fading_model_1_csi, '0']
+- [analog_const_source_csi_2, '0', channels_fading_model_2_csi, '0']
+- [analog_noise_source_x_1, '0', blocks_add_xx_1, '1']
+- [analog_noise_source_x_2, '0', blocks_add_xx_2, '1']
+- [blocks_add_xx_1, '0', root_raised_cosine_filter_rx1, '0']
+- [blocks_add_xx_2, '0', root_raised_cosine_filter_rx2, '0']
+- [blocks_delay_csi_1, '0', epy_block_mrc, '2']
+- [blocks_delay_csi_2, '0', epy_block_mrc, '3']
+- [blocks_packed_to_unpacked_xx_0, '0', digital_diff_encoder_bb_0, '0']
+- [blocks_unpacked_to_packed_xx_0, '0', epy_block_depacketizer, '0']
+- [blocks_wavfile_source_0, '0', epy_block_packetizer, '0']
+- [channels_fading_model_1, '0', blocks_add_xx_1, '0']
+- [channels_fading_model_1_csi, '0', blocks_delay_csi_1, '0']
+- [channels_fading_model_2, '0', blocks_add_xx_2, '0']
+- [channels_fading_model_2_csi, '0', blocks_delay_csi_2, '0']
+- [digital_chunks_to_symbols_xx_0, '0', root_raised_cosine_filter_0, '0']
+- [digital_constellation_decoder_cb_0, '0', digital_map_bb_rx, '0']
+- [digital_costas_loop_cc_0, '0', qtgui_const_sink_x_0, '0']
+- [digital_costas_loop_cc_0, '0', virtual_sink_rx_syms, '0']
+- [digital_diff_decoder_bb_0, '0', blocks_unpacked_to_packed_xx_0, '0']
+- [digital_diff_encoder_bb_0, '0', digital_map_bb_tx, '0']
+- [digital_linear_equalizer_0, '0', digital_costas_loop_cc_0, '0']
+- [digital_map_bb_rx, '0', digital_diff_decoder_bb_0, '0']
+- [digital_map_bb_tx, '0', digital_chunks_to_symbols_xx_0, '0']
+- [digital_symbol_sync_xx_0, '0', digital_linear_equalizer_0, '0']
+- [digital_symbol_sync_xx_0, '0', qtgui_const_sink_pre_eq, '0']
+- [epy_block_depacketizer, '0', blocks_wavfile_sink_0, '0']
+- [epy_block_depacketizer, '0', qtgui_time_sink_x_0, '0']
+- [epy_block_mrc, '0', qtgui_freq_sink_x_0, '0']
+- [epy_block_mrc, '0', virtual_sink_mrc_out, '0']
+- [epy_block_packetizer, '0', blocks_packed_to_unpacked_xx_0, '0']
+- [fir_filter_multipath_isi, '0', channels_fading_model_1, '0']
+- [fir_filter_multipath_isi, '0', channels_fading_model_2, '0']
+- [root_raised_cosine_filter_0, '0', qtgui_freq_sink_x_1, '0']
+- [root_raised_cosine_filter_0, '0', virtual_sink_tx_rf, '0']
+- [root_raised_cosine_filter_rx1, '0', epy_block_mrc, '0']
+- [root_raised_cosine_filter_rx2, '0', epy_block_mrc, '1']
+- [virtual_source_mrc_out, '0', analog_agc_xx_0, '0']
+- [virtual_source_rx_syms, '0', digital_constellation_decoder_cb_0, '0']
+- [virtual_source_tx_rf, '0', fir_filter_multipath_isi, '0']
+
 metadata:
   file_format: 1
   grc_version: 3.10.12.0
